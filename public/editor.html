@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clue editor - Evan Jeopardy</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="panel.css">
+<style>
+#top { position: sticky; top: 0; z-index: 2; background: #0d0f1c; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 12px 16px; border-bottom: 1px solid #2d3357; }
+#top b { font: 24px Anton, sans-serif; text-transform: uppercase; margin-right: 8px; }
+.tab[aria-pressed=true] { background: var(--blue); border-color: #fff; }
+#saved { margin-left: auto; }
+#cols { display: grid; grid-template-columns: repeat(5, minmax(270px, 1fr)); gap: 12px; padding: 16px; overflow-x: auto; }
+.col { display: grid; gap: 12px; align-content: start; }
+.cat { width: 100%; font: 21px Anton, sans-serif; text-transform: uppercase; text-align: center; background: var(--blue); color: #fff; padding: 12px 6px; }
+.card { background: #171a2e; border: 2px solid #2d3357; border-radius: 8px; padding: 10px; display: grid; gap: 8px; }
+.card.todo { border-color: #a8701c; }
+.card.dd { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
+.card header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: -10px -10px 0; padding: 8px 10px; border-radius: 6px 6px 0 0; background: #22274a; cursor: pointer; user-select: none; }
+.card header:hover { background: #2f3565; }
+.card.dd header { background: var(--gold); color: #000; }
+.card.dd header b { color: #000; }
+.badge { font-weight: 700; margin-right: auto; }
+#hint { padding: 12px 16px 0; }
+.card header b { font: 21px Anton, sans-serif; color: var(--gold); }
+.card label { font-size: 13px; display: grid; gap: 3px; }
+textarea { width: 100%; resize: vertical; min-height: 84px; }
+.card img, .card video { max-width: 100%; max-height: 150px; border-radius: 6px; }
+.card audio { width: 100%; }
+.tools { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+.file { position: relative; overflow: hidden; background: #2a2f52; border: 1px solid #454c7c; border-radius: 6px; padding: 6px 10px; }
+.file:focus-within { outline: 3px solid var(--gold); }
+.file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+</style>
+</head>
+<body>
+<form id="login" hidden>
+  <h1>Clue editor</h1>
+  <label for="pin">PIN from the server window</label>
+  <input id="pin" inputmode="numeric" autocomplete="off">
+  <div id="denied" class="bad" role="alert" hidden>That PIN did not work. After 8 tries, wait a minute.</div>
+  <button>Open editor</button>
+</form>
+<div id="app" hidden>
+  <div id="top"><b>Clue editor</b><button class="tab" data-r="0">Jeopardy</button><button class="tab" data-r="1">Double Jeopardy</button><span id="count"></span><span id="saved" role="status"></span></div>
+  <div id="hint">Double-click a clue's dollar bar to turn its Daily Double on or off. <b id="dds"></b></div>
+  <div id="cols"></div>
+</div>
+<script type="module">
+import { $, el, store } from './shared.js';
+const VALUES = [[200, 400, 600, 800, 1000], [400, 800, 1200, 1600, 2000]];
+const pin = store('evan-jeopardy-pin');
+let content, rev, round = 0, timer, dirty = false, saving = false, blocked = false;
+
+const api = (path, opts = {}) => fetch(path, { ...opts, headers: { 'x-pin': pin.get() ?? '' } });
+const say = (text, bad) => { $('#saved').textContent = text; $('#saved').className = bad ? 'bad' : ''; };
+const isTodo = (q) => (!q.text.trim() && !q.media) || !q.answer.trim() || /^\[Sample\]/.test(q.text) || /^\[Sample\]/.test(q.answer);
+
+async function load() {
+  const res = await api('/api/content').catch(() => null);
+  if (!res) { $('#app').hidden = false; return say('Cannot reach the game server. Is it running?', true); }
+  if (res.status === 401) { $('#login').hidden = false; $('#denied').hidden = !pin.get(); pin.set(null); return; }
+  ({ content, rev } = await res.json());
+  $('#login').hidden = true; $('#app').hidden = false;
+  say('All changes saved');
+  render();
+}
+$('#login').addEventListener('submit', (e) => { e.preventDefault(); pin.set($('#pin').value.trim()); load(); });
+
+function changed() {
+  dirty = true; count();
+  if (blocked) return;
+  say('Saving...');
+  clearTimeout(timer); timer = setTimeout(save, 600);
+}
+async function save() {
+  if (saving || blocked) return;
+  saving = true; dirty = false;
+  try {
+    const res = await api('/api/content', { method: 'PUT', body: JSON.stringify({ rev, content }) });
+    const data = await res.json();
+    if (res.status === 409) blocked = true;
+    if (!res.ok) throw new Error(data.error);
+    rev = data.rev;
+    say('All changes saved');
+  } catch (e) {
+    dirty = true;
+    say(`Not saved: ${e instanceof TypeError ? 'cannot reach the server. Retrying...' : e.message}`, true);
+    if (!blocked) { clearTimeout(timer); timer = setTimeout(save, 3000); }
+  }
+  saving = false;
+  if (dirty && !blocked) { clearTimeout(timer); timer = setTimeout(save, 600); }
+}
+addEventListener('beforeunload', (e) => { if (dirty || saving) e.preventDefault(); });
+
+function count() {
+  const todo = content.rounds.map((r) => r.categories.flatMap((c) => c.clues).filter(isTodo).length);
+  $('#count').textContent = todo[0] + todo[1] ? `${todo[0] + todo[1]} of 50 clues still to write (${todo[0]} in Jeopardy, ${todo[1]} in Double)` : 'All 50 clues are written';
+  const n = content.rounds[round].categories.flatMap((c) => c.clues).filter((q) => q.dd).length, usual = round + 1;
+  $('#dds').textContent = n ? `${n} chosen in this round${n === usual ? '.' : ` (standard is ${usual}).`}` : `None chosen in this round, so ${usual} will be placed at random.`;
+}
+
+function render() {
+  document.querySelectorAll('.tab').forEach((t) => t.setAttribute('aria-pressed', String(+t.dataset.r === round)));
+  count();
+  $('#cols').replaceChildren(...content.rounds[round].categories.map((cat, c) => el('div', { class: 'col' },
+    el('input', { class: 'cat', value: cat.name, maxLength: 80, placeholder: 'Category', 'aria-label': `Category ${c + 1}`, oninput: (e) => { cat.name = e.target.value; changed(); } }),
+    ...cat.clues.map((q, i) => card(q, i)))));
+}
+
+function card(q, i) {
+  const toggle = () => { q.dd = !q.dd; changed(); mark(); };
+  // Double-clicking inside a text box still selects a word, as usual.
+  const box = el('div', { class: 'card', ondblclick: (e) => { if (!e.target.closest('textarea, input, button, .file, audio, video')) toggle(); } });
+  const mark = () => { box.classList.toggle('todo', isTodo(q)); $('.state', box).textContent = isTodo(q) ? 'To write' : '';
+    box.classList.toggle('dd', !!q.dd); $('.badge', box).textContent = q.dd ? 'Daily Double' : '';
+    $('header', box).setAttribute('aria-pressed', String(!!q.dd)); };
+  const preview = () => q.media && el({ image: 'img', audio: 'audio', video: 'video' }[q.media.type], { src: `/media/${q.media.file}`, controls: q.media.type !== 'image', alt: 'Attached photo' });
+  const note = el('span');
+  async function attach(file) {
+    if (!file) return;
+    note.textContent = 'Uploading...'; note.className = '';
+    try {
+      const res = await api(`/api/media?name=${encodeURIComponent(file.name)}`, { method: 'PUT', body: file });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      q.media = data; changed(); draw();
+    } catch (e) { note.textContent = e instanceof TypeError ? 'Upload failed. Try again.' : e.message; note.className = 'bad'; }
+  }
+  function draw() {
+    note.textContent = '';
+    box.replaceChildren(
+      el('header', { role: 'button', tabIndex: 0, 'aria-label': `Daily Double, $${VALUES[round][i]} clue`, onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } } },
+        el('b', {}, `$${VALUES[round][i]}`), el('span', { class: 'badge' }), el('span', { class: 'state' })),
+      el('label', {}, 'Clue', el('textarea', { value: q.text, maxLength: 600, oninput: (e) => { q.text = e.target.value; changed(); mark(); } })),
+      ...(q.media ? [preview()] : []),
+      el('div', { class: 'tools' },
+        el('label', { class: 'file' }, q.media ? 'Replace file' : 'Add photo, audio or video', el('input', { type: 'file', accept: '.jpg,.jpeg,.png,.gif,.webp,.mp3,.m4a,.wav,.ogg,.mp4,.webm,.mov', onchange: (e) => attach(e.target.files[0]) })),
+        q.media && el('button', { type: 'button', onclick: () => { q.media = null; changed(); draw(); } }, 'Remove'), note),
+      el('label', {}, 'Answer (on the TV only after the clue)', el('input', { value: q.answer, maxLength: 300, oninput: (e) => { q.answer = e.target.value; changed(); mark(); } })));
+    mark();
+  }
+  draw();
+  return box;
+}
+document.querySelectorAll('.tab').forEach((t) => { t.onclick = () => { round = +t.dataset.r; render(); }; });
+load();
+</script>
+</body>
+</html>

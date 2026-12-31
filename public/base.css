@@ -1,0 +1,8 @@
+@font-face { font-family: Anton; src: url(fonts/anton.woff2); }
+@font-face { font-family: Clue; src: url(fonts/clue.woff2); font-weight: 700; }
+@font-face { font-family: Hand; src: url(fonts/hand.woff2); }
+:root { --blue: #060ce9; --gold: #e5a84b; }
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }

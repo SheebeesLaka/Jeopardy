@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evan Jeopardy!</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="board.css">
+</head>
+<body class="pre">
+<div id="stage">
+  <div id="area">
+    <div id="grid"></div>
+    <div id="clue" hidden>
+      <div id="clueHead"><span id="clueCat"></span><b id="clueVal"></b></div>
+      <div id="clueBody"><div id="media" hidden></div><div id="text"><span></span></div><div id="answer" hidden></div></div>
+      <div id="foot"><div id="ring" hidden><div id="who"></div><div id="lamps"></div></div><div id="penalty" hidden></div></div>
+      <div id="lights" hidden></div>
+    </div>
+    <div id="dd" hidden><div>Daily<br>Double</div><p></p></div>
+    <div id="lobby" hidden>
+      <div class="title"><b>Evan</b>Jeopardy!</div>
+      <div class="join"><img class="qr" alt="QR code to join"><span>Scan to join</span><small></small></div>
+    </div>
+    <div id="standings" hidden></div>
+  </div>
+  <div id="strip"></div>
+  <div id="offline" hidden>Reconnecting...</div>
+</div>
+<button id="start"><span>Click anywhere for full screen and sound</span></button>
+<script type="module" src="board.js"></script>
+</body>
+</html>

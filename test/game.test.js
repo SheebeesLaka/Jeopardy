@@ -1,0 +1,219 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { apply, newState, restore, maxWager, penaltyLeft } from '../lib/game.js';
+import { boardView, playerView } from '../lib/views.js';
+import { sampleContent, normalize } from '../lib/content.js';
+
+const content = sampleContent();
+let seed = 1;
+const rng = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+// Small driver: g.do('open') etc., with g.now as the clock.
+function game({ dd = [] } = {}) {
+  const g = {
+    s: newState(), now: 1000,
+    do(type, a = {}) {
+      if (['right', 'wrong', 'cancelBuzz'].includes(type)) a = { buzzId: g.s.clue?.answering?.id, ...a };
+      g.s = apply(g.s, { type, ...a }, { now: g.now, rng, content });
+      return g;
+    },
+    buzz(playerId, openId = g.s.clue?.openId) { return g.do('buzz', { playerId, openId }); },
+    score: (id) => g.s.teams.find((t) => t.id === id).score,
+  };
+  for (const [p, t] of [['a1', 't1'], ['a2', 't1'], ['b1', 't2'], ['b2', 't2']]) g.do('join', { playerId: p, token: `secret-${p}`, name: p, teamId: t });
+  g.do('start');
+  for (let i = 0; i < 6; i++) g.do('revealCategory');
+  g.s.dd = dd;
+  g.s.control = 't1';
+  return g;
+}
+const opened = (row = 0) => game().do('select', { cat: 0, row }).do('open');
+
+test('early buzzes are rejected and cost nothing', () => {
+  const g = game().do('select', { cat: 0, row: 0 });
+  assert.throws(() => g.buzz('a1', null), /not open/);
+  g.do('open').buzz('a1');
+  assert.equal(g.s.clue.answering.playerId, 'a1');
+});
+
+test('only the first buzz counts and the loser keeps their guess', () => {
+  const g = opened();
+  const id = g.s.clue.openId;
+  g.buzz('a1');
+  assert.throws(() => g.buzz('b1', id), /not open/);
+  g.do('wrong').buzz('b1');
+  assert.equal(g.s.clue.answering.playerId, 'b1');
+});
+
+test('a stale buzz from an earlier opening is rejected', () => {
+  const g = opened();
+  const old = g.s.clue.openId;
+  g.buzz('a1').do('wrong');
+  assert.throws(() => g.buzz('b1', old), /not open/);
+});
+
+test('one guess per person, but a teammate may still buzz and lose points again', () => {
+  const g = opened();
+  g.buzz('a1').do('wrong');
+  assert.throws(() => g.buzz('a1'), /already guessed/);
+  g.buzz('a2').do('wrong');
+  assert.equal(g.score('t1'), -400);
+});
+
+test('right answer scores and takes control', () => {
+  const g = opened(4).buzz('b1').do('right');
+  assert.equal(g.score('t2'), 1000);
+  assert.equal(g.s.control, 't2');
+  assert.equal(g.s.phase, 'revealed');
+});
+
+test('penalty applies just before 60s and lifts at 60s', () => {
+  let g = opened(); g.now += 59_999;
+  assert.equal(g.buzz('a1').do('wrong').score('t1'), -200);
+  g = opened(); g.now += 60_000;
+  assert.equal(g.buzz('a1').do('wrong').score('t1'), 0);
+});
+
+test('clock pauses during answers; earlier losses are not refunded', () => {
+  const g = opened();
+  g.now += 30_000; g.buzz('a1');
+  g.now += 50_000; g.do('wrong');
+  assert.equal(penaltyLeft(g.s.clue, g.now), 30_000);
+  g.now += 30_000; g.buzz('b1').do('wrong');
+  assert.equal(g.score('t1'), -200);
+  assert.equal(g.score('t2'), 0);
+});
+
+test('penalty is decided at the buzz, not the ruling', () => {
+  const g = opened(); g.now += 59_000; g.buzz('a1'); g.now += 5_000; g.do('wrong');
+  assert.equal(g.score('t1'), -200);
+});
+
+test('clue ends when everyone has guessed; control stays put', () => {
+  const g = opened();
+  for (const p of ['b1', 'b2', 'a1', 'a2']) g.buzz(p).do('wrong');
+  assert.equal(g.s.phase, 'revealed');
+  assert.equal(g.s.control, 't1');
+});
+
+test('cancelled buzz gives the guess back', () => {
+  const g = opened().buzz('a1').do('cancelBuzz').buzz('a1');
+  assert.equal(g.s.clue.answering.playerId, 'a1');
+});
+
+test('a ruling for an older buzz is rejected', () => {
+  const g = opened().buzz('a1');
+  const old = g.s.clue.answering.id;
+  g.do('wrong').buzz('b1');
+  assert.throws(() => g.do('wrong', { buzzId: old }), /already over/);
+});
+
+test('daily double: wager limits, no buzzing, one answer, loses wager', () => {
+  const g = game({ dd: ['0-0-0'] }).do('select', { cat: 0, row: 0 });
+  assert.equal(g.s.phase, 'wager');
+  assert.equal(maxWager(g.s), 1000);
+  for (const amount of [4, 1001, 10.5, NaN, '50']) assert.throws(() => g.do('wager', { amount }), /Wager/);
+  g.do('wager', { amount: 900 });
+  assert.throws(() => g.buzz('b1'), /not open/);
+  g.do('open').do('wrong');
+  assert.equal(g.score('t1'), -900);
+  assert.equal(g.s.phase, 'revealed');
+});
+
+test('daily double: a right answer wins the wager and only the picking team plays', () => {
+  const g = game({ dd: ['0-0-0'] }).do('select', { cat: 0, row: 0 }).do('wager', { amount: 5 }).do('open');
+  g.now += 90_000;
+  assert.throws(() => g.buzz('b1', null), /not open/);
+  assert.throws(() => g.do('setControl', { teamId: 't2' }), /belongs/);
+  g.do('right');
+  assert.equal(g.score('t1'), 5);
+  assert.equal(g.s.control, 't1');
+});
+
+test('daily doubles chosen in the editor replace the random ones', () => {
+  const c = structuredClone(content);
+  c.rounds[0].categories[2].clues[0].dd = true;
+  const chosen = normalize(c);
+  const pickWith = (cat, row) => apply(game({ dd: ['0-1-1'] }).s, { type: 'select', cat, row }, { now: 0, rng, content: chosen }).phase;
+  assert.equal(pickWith(2, 0), 'wager');
+  assert.equal(pickWith(1, 1), 'reading');
+  assert.equal(game({ dd: ['0-1-1'] }).do('select', { cat: 1, row: 1 }).s.phase, 'wager'); // none chosen: random stands
+});
+
+test('daily double max is the score when it is higher', () => {
+  const g = game().do('setScore', { teamId: 't1', score: 3400 });
+  assert.equal(maxWager(g.s), 3400);
+});
+
+test('undo restores score, phase and clocks but keeps new players', () => {
+  const g = opened(); g.now += 10_000; g.buzz('a1'); g.now += 3_000;
+  const snap = g.s; const at = g.now;
+  g.do('wrong').do('join', { playerId: 'c1', token: 'x', name: 'Cee', teamId: 't2' });
+  g.now += 20_000;
+  g.s = restore(g.s, snap, at, g.now);
+  assert.equal(g.score('t1'), 0);
+  assert.equal(g.s.phase, 'answering');
+  assert.equal(g.s.clue.answering.deadline - g.now, 7_000);
+  assert.equal(g.s.players.length, 5);
+  g.do('right');
+  assert.equal(g.score('t1'), 200);
+});
+
+test('daily doubles: right count, separate categories, never top row', () => {
+  for (let n = 0; n < 200; n++) {
+    let s = newState();
+    const ctx = { now: 0, rng, content };
+    s = apply(s, { type: 'join', playerId: 'p', token: 'x', name: 'P', teamId: 't1' }, ctx);
+    s = apply(s, { type: 'start' }, ctx);
+    assert.equal(s.dd.length, 1);
+    s = apply(apply(s, { type: 'endRound' }, ctx), { type: 'nextRound' }, ctx);
+    assert.equal(s.dd.length, 2);
+    assert.notEqual(s.dd[0].split('-')[1], s.dd[1].split('-')[1]);
+    assert.ok(s.dd.every((k) => !k.endsWith('-0')));
+  }
+});
+
+test('full game: both rounds finish, last place starts round 2', () => {
+  const g = game();
+  const playRound = () => {
+    for (let cat = 0; cat < 5; cat++) for (let row = 0; row < 5; row++) {
+      g.do('select', { cat, row });
+      if (g.s.phase === 'wager') g.do('wager', { amount: 5 }).do('open').do('right');
+      else g.do('open').buzz('b1').do('right');
+      g.do('close');
+    }
+  };
+  playRound();
+  assert.equal(g.s.phase, 'roundEnd');
+  assert.equal(g.score('t2'), 15000);
+  g.do('nextRound');
+  assert.equal(g.s.control, 't1');
+  for (let i = 0; i < 6; i++) g.do('revealCategory');
+  playRound();
+  g.do('nextRound');
+  assert.equal(g.s.phase, 'final');
+});
+
+test('blank tiles cannot be picked', () => {
+  const c = normalize({ rounds: [{ categories: [{ name: 'X', clues: [{}, { text: 'hi' }] }] }] });
+  const g = game();
+  assert.throws(() => apply(g.s, { type: 'select', cat: 0, row: 0 }, { now: 0, rng, content: c }), /not available/);
+});
+
+test('answers, tokens and daily doubles never leak early', () => {
+  const g = game({ dd: ['0-0-1'] });
+  const seen = (withAnswer) => {
+    const phones = JSON.stringify(playerView(g.s, content, g.now, 'a1'));
+    const tv = JSON.stringify(boardView(g.s, content, g.now));
+    for (const v of [phones, tv]) { assert.ok(!v.includes('secret-')); assert.ok(!v.includes('"dd"')); assert.ok(!v.includes('0-0-1')); }
+    assert.ok(!phones.includes('Answer for'));
+    assert.equal(tv.includes('Answer for'), withAnswer);
+  };
+  seen(false);
+  g.do('select', { cat: 0, row: 0 }); seen(false);
+  g.do('open'); seen(false);
+  g.buzz('a1'); seen(false);
+  g.do('right'); seen(true);
+  g.do('close').do('select', { cat: 0, row: 1 }); seen(false);
+  assert.equal(boardView(g.s, content, g.now).clue.text, null);
+});

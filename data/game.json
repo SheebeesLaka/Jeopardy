@@ -1,0 +1,324 @@
+{
+ "rounds": [
+  {
+   "categories": [
+    {
+     "name": "Life at rit",
+     "clues": [
+      {
+       "text": "Evan’s first year dorm hall had the name of this aquatic animal ",
+       "answer": "Fish (Helen Fish C Hall)",
+       "media": null
+      },
+      {
+       "text": "What pasta dish, which Evan eats at least once a week, does he refer to as his “dog kibble”?",
+       "answer": "Pastina",
+       "media": null
+      },
+      {
+       "text": "Evan selected this concentration for his major in Environmental Science, an area of study whose name is from the Greek word \"oikos\" meaning house. ",
+       "answer": "Ecology",
+       "media": null
+      },
+      {
+       "text": "For Halloween, Evan painted himself for this costume. ",
+       "answer": "Martian",
+       "media": null
+      },
+      {
+       "text": "RIT's brick buildings are a warm spin on this 1950s European architecture style.",
+       "answer": "Brutalism",
+       "media": null
+      }
+     ]
+    },
+    {
+     "name": "They called me Evan \"__\" Titus",
+     "clues": [
+      {
+       "text": "A feat in a game of bowling, or a staple  poultry option for dinner. ",
+       "answer": "Turkey",
+       "media": null
+      },
+      {
+       "text": "The patron saint of animals, ecology, and peace.",
+       "answer": "Francis",
+       "media": null
+      },
+      {
+       "text": "A feat in a game of darts, or a small amount of weight.",
+       "answer": "Low ton ",
+       "media": null
+      },
+      {
+       "text": "A size for shrimp, or a mispelling of an animated elephant",
+       "answer": "Jumbo",
+       "media": null
+      },
+      {
+       "text": "A balling canine, or a social app to see what music your friends are listening to",
+       "answer": "Airbud",
+       "media": null
+      }
+     ]
+    },
+    {
+     "name": "Lets Go to the (Maryland) Beach",
+     "clues": [
+      {
+       "text": "This adopted son nearly took it all home at the most recent Mii tournament. ",
+       "answer": "Cooch",
+       "media": null
+      },
+      {
+       "text": "[Sample] This is where the $400 clue for Name That Place goes",
+       "answer": "[Sample] Answer for Name That Place $400",
+       "media": null
+      },
+      {
+       "text": "[Sample] This is where the $600 clue for Name That Place goes",
+       "answer": "[Sample] Answer for Name That Place $600",
+       "media": null
+      },
+      {
+       "text": "All hail this mighty crab! Be sure to bring offerings every time you visit the Chesapeake.",
+       "answer": "Xanthor",
+       "media": null
+      },
+      {
+       "text": "This game, which Evan would play in Maryland after a beach day, featured a group of playground LARPers fighting for a magical relic. ",
+       "answer": "South Park: The Stick of Truth",
+       "media": null
+      }
+     ]
+    },
+    {
+     "name": "Dunge-Deans and Drag-Deans",
+     "clues": [
+      {
+       "text": "This city, where Ziggy hails from, is also where the Freaky 5 became homeowners. ",
+       "answer": "Brassborough",
+       "media": null
+      },
+      {
+       "text": "Evan's dice for DND were these colors, the same as RIT's mascot Ritchie. ",
+       "answer": "Orange and Black",
+       "media": null
+      },
+      {
+       "text": "\"Are there any short baddies around?\" Indeed! Ziggy spent a magical evening with this esteemed guest.",
+       "answer": "The Dwarf Princess",
+       "media": null
+      },
+      {
+       "text": "This was Evan's lucky number in the Eclipse campaign.",
+       "answer": "14",
+       "media": null
+      },
+      {
+       "text": "Ziggy, the legendary bone-surfing gnome, carried what 2 primary weapons by the end of the Eclipse campaign?",
+       "answer": "Nunchucks and a Gnomish Horn",
+       "media": null
+      }
+     ]
+    },
+    {
+     "name": "tune tune tune",
+     "clues": [
+      {
+       "text": "This track is a cover of a classic R&B/soul song, it also played at the beginning of Final Fantasy XV.\n\n(Name)",
+       "answer": "Stand By Me",
+       "media": {
+        "type": "audio",
+        "file": "292416dca94a3b08.mp3"
+       }
+      },
+      {
+       "text": "This Christmas, Evan enjoyed playing this holiday song by the Eagles.",
+       "answer": "Please Come Home for Christmas",
+       "media": {
+        "type": "audio",
+        "file": "44b2e57acb535273.mp3"
+       }
+      },
+      {
+       "text": "[Sample] This is where the $600 clue for Soundtrack goes",
+       "answer": "[Sample] Answer for Soundtrack $600",
+       "media": null
+      },
+      {
+       "text": "Regrettably, this singer snuck her way into Evan's top artists for 2026.",
+       "answer": "Taylor Swift",
+       "media": null
+      },
+      {
+       "text": "This track was Evan's most streamed song this year, totalling 75 streams.\n\n(Name, Album, Artist)",
+       "answer": "Find the Flame",
+       "media": {
+        "type": "audio",
+        "file": "4930b3e9417d11a0.mp3"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "categories": [
+    {
+     "name": "",
+     "clues": [
+      {
+       "text": "[Sample] This is where the $400 clue for Hot Takes goes",
+       "answer": "[Sample] Answer for Hot Takes $400",
+       "media": null
+      },
+      {
+       "text": "[Sample] This is where the $800 clue for Hot Takes goes",
+       "answer": "[Sample] Answer for Hot Takes $800",
+       "media": null
+      },
+      {
+       "text": "[Sample] This is where the $1200 clue for Hot Takes goes",
+       "answer": "[Sample] Answer for Hot Takes $1200",
+       "media": null
+      },
+      {
+       "text": "[Sample] This is where the $1600 clue for Hot Takes goes",
+       "answer": "[Sample] Answer for Hot Takes $1600",
+       "media": null
+      },
+      {
+       "text": "[Sample] This is where the $2000 clue for Hot Takes goes",
+       "answer": "[Sample] Answer for Hot Takes $2000",
+       "media": null
+      }
+     ]
+    },
+    {
+     "name": "Francis Fables",
+     "clues": [
+      {
+       "text": "",
+       "answer": "",
+       "media": null
+      },
+      {
+       "text": "Evan's Amiibo collection contains these three characters, all of which were gifts.",
+       "answer": "Cloud, Sephiroth, and Kirby",
+       "media": null
+      },
+      {
+       "text": "",
+       "answer": "",
+       "media": null
+      },
+      {
+       "text": "At the start of 2026, Evan and the crew busted a move to this song's \"drag version\" on Just Dance. ",
+       "answer": "Good Luck, Babe!",
+       "media": null
+      },
+      {
+       "text": "Evan was a temporary member of this gaming clan.",
+       "answer": "FaZe",
+       "media": null
+      }
+     ]
+    },
+    {
+     "name": "Travel",
+     "clues": [
+      {
+       "text": "[Sample] This is where the $400 clue for Travel Log goes",
+       "answer": "[Sample] Answer for Travel Log $400",
+       "media": null
+      },
+      {
+       "text": "[Sample] This is where the $800 clue for Travel Log goes",
+       "answer": "[Sample] Answer for Travel Log $800",
+       "media": null
+      },
+      {
+       "text": "Evan’s first Krillion was this country, a Caribbean Island with a population of roughly 100K.",
+       "answer": "Antigua and Barbuda",
+       "media": null
+      },
+      {
+       "text": "In April, Evan traveled 10 hours in a day to see Florence + The Machine live in which city?",
+       "answer": "Montreal",
+       "media": null
+      },
+      {
+       "text": "Hurricane driven winds, invasive vegatation, and a broken utility line caused a wildfire on this island while Evan was on vacation.",
+       "answer": "Maui",
+       "media": null
+      }
+     ]
+    },
+    {
+     "name": "fantasy, finally.",
+     "clues": [
+      {
+       "text": "This Final Fantasy game about a prince and his royal black-garbed escorts was also the first Final Fantasy that Evan played.",
+       "answer": "Final Fantasy XV",
+       "media": null
+      },
+      {
+       "text": "In the FF7 Revelation trailer at the game awards, Evan flipped his shit when he saw content from this movie spinoff. ",
+       "answer": "Final Fantasy VII: Advent Children",
+       "media": null
+      },
+      {
+       "text": "Nobuo Uematsu, a composer known for his extensive work in Final Fantasy, made the main theme for what Nintendo game? ",
+       "answer": "Super Smash Bros Brawl",
+       "media": null
+      },
+      {
+       "text": "When john says “latifa” and “neutrogina”, he is referring to which Final Fantasy characters respectively?",
+       "answer": "Tifa and Aerith",
+       "media": null
+      },
+      {
+       "text": "Match these 4 names with their respective blond protagonist:\nCloud\nRamza\nZidane\nTidus",
+       "answer": "Tidus, Zidane, Ramza, Cloud",
+       "media": {
+        "type": "image",
+        "file": "c85d3ae1a943c1b6.png"
+       }
+      }
+     ]
+    },
+    {
+     "name": "Famous Quotes",
+     "clues": [
+      {
+       "text": "[Sample] This is where the $400 clue for Famous Quotes goes",
+       "answer": "[Sample] Answer for Famous Quotes $400",
+       "media": null
+      },
+      {
+       "text": "[Sample] This is where the $800 clue for Famous Quotes goes",
+       "answer": "[Sample] Answer for Famous Quotes $800",
+       "media": null
+      },
+      {
+       "text": "[Sample] This is where the $1200 clue for Famous Quotes goes",
+       "answer": "[Sample] Answer for Famous Quotes $1200",
+       "media": null
+      },
+      {
+       "text": "[Sample] This is where the $1600 clue for Famous Quotes goes",
+       "answer": "[Sample] Answer for Famous Quotes $1600",
+       "media": null
+      },
+      {
+       "text": "[Sample] This is where the $2000 clue for Famous Quotes goes",
+       "answer": "[Sample] Answer for Famous Quotes $2000",
+       "media": null
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

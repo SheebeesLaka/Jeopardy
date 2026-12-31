@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060ce9">
+<title>Evan Jeopardy</title>
+<link rel="stylesheet" href="base.css">
+<style>
+html, body { height: 100%; }
+body { background: var(--blue); color: #fff; font: 18px system-ui, sans-serif; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+h1 { font: 44px/1.1 Anton, sans-serif; text-transform: uppercase; text-shadow: 3px 3px 0 #000; text-align: center; }
+#join { max-width: 440px; margin: auto; padding: 32px 20px; display: grid; gap: 22px; }
+label, .label { font-weight: 600; display: block; margin-bottom: 8px; }
+input { width: 100%; padding: 14px; font-size: 22px; border: 0; border-radius: 8px; background: #fff; color: #000; }
+#teams { display: grid; gap: 10px; }
+.team { display: block; width: 100%; padding: 14px 16px; text-align: left; border: 3px solid transparent; border-radius: 8px; background: #000a; font: 24px Hand, cursive; }
+.team small { display: block; font: 15px system-ui; opacity: .85; margin-top: 2px; }
+.team[aria-pressed=true] { border-color: var(--gold); }
+.go { padding: 16px; border: 0; border-radius: 8px; background: var(--gold); color: #000; font: 26px Anton, sans-serif; text-transform: uppercase; }
+.go:disabled { opacity: .45; }
+#error { color: #fff; background: #a30000; border-radius: 8px; padding: 10px 14px; }
+#game { height: 100dvh; display: flex; flex-direction: column; user-select: none; -webkit-user-select: none; touch-action: none; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 18px; background: #000; }
+#who { font: 24px/1.1 Hand, cursive; min-width: 0; overflow-wrap: anywhere; }
+#who small { display: block; font: 14px system-ui; opacity: .8; }
+#score { font: 32px Anton, sans-serif; color: #fff; }
+#score.neg { color: #ff6b5e; }
+#clue { min-height: 62px; padding: 14px 18px 0; text-align: center; font: 20px/1.25 Anton, sans-serif; text-transform: uppercase; }
+#clue b { color: var(--gold); font-weight: 400; }
+#pad { flex: 1; min-height: 0; display: grid; place-items: center; padding: 16px; container-type: size; }
+#buzz { width: min(92cqw, 92cqh); aspect-ratio: 1; border-radius: 50%; border: 10px solid #000; background: #101460; color: #c9ccff; font: min(13cqw, 13cqh)/1.1 Anton, sans-serif; text-transform: uppercase; touch-action: none; -webkit-tap-highlight-color: transparent; padding: 6%; overflow-wrap: anywhere; }
+#buzz small { display: block; font: 600 min(5cqw, 5cqh)/1.3 system-ui; text-transform: none; margin-top: .5em; }
+#buzz.live { background: #d90b0b; color: #fff; border-color: #fff; }
+#buzz.sent { background: #8d0808; color: #fff; }
+#buzz.mine { background: #fff; color: #000; border-color: var(--gold); }
+#buzz.out { background: #222; color: #aaa; }
+#note { text-align: center; padding: 0 18px 18px; min-height: 44px; font-weight: 600; }
+#change { background: none; border: 0; text-decoration: underline; padding: 6px; }
+#offline { position: fixed; inset: auto 0 0; background: #a30000; text-align: center; padding: 14px; font-weight: 700; }
+</style>
+</head>
+<body>
+<form id="join" hidden>
+  <h1>Evan Jeopardy!</h1>
+  <div><label for="name">Your name</label><input id="name" maxlength="14" autocomplete="off" enterkeyhint="done"></div>
+  <div><span class="label">Your team</span><div id="teams"></div></div>
+  <div id="error" role="alert" hidden></div>
+  <button class="go" id="go">Join game</button>
+</form>
+<main id="game" hidden>
+  <header><div id="who"></div><div id="score"></div></header>
+  <div id="clue"></div>
+  <div id="pad"><button id="buzz" type="button"></button></div>
+  <div id="note"></div>
+</main>
+<div id="offline" hidden>Reconnecting...</div>
+<script type="module">
+import { $, el, money, store, connect, clockLeft } from './shared.js';
+
+// ?p=2 lets one browser act as several players, for testing.
+const token = store(`evan-jeopardy-player${new URLSearchParams(location.search).get('p') ?? ''}`);
+let view, team = null, editing = false, wasLive = false, sentFor = null, buzzedMine = null;
+
+const net = connect(() => ({ role: 'player', token: token.get() }), {
+  onStatus: (ok) => { $('#offline').hidden = ok; if (!ok) sentFor = null; },
+  onMessage: (m) => {
+    if (m.t === 'token') token.set(m.token);
+    if (m.t === 'error') { $('#error').textContent = m.message; $('#error').hidden = false; editing = true; if (view) render(); }
+  },
+  onState: (v) => { view = v; render(); },
+});
+
+$('#join').addEventListener('submit', (e) => {
+  e.preventDefault();
+  $('#error').hidden = true;
+  editing = false;
+  net.send({ t: 'join', name: $('#name').value, teamId: team });
+});
+
+function render() {
+  const joining = !view.me || (editing && view.phase === 'lobby');
+  $('#join').hidden = !joining;
+  $('#game').hidden = joining;
+  joining ? renderJoin() : renderGame();
+}
+
+function renderJoin() {
+  if (!view.teams.some((t) => t.id === team)) team = view.me?.teamId ?? null;
+  $('#teams').replaceChildren(...view.teams.map((t) => el('button', {
+    type: 'button', class: 'team', 'aria-pressed': String(t.id === team), onclick: () => { team = t.id; renderJoin(); },
+  }, t.name, el('small', {}, t.players.join(', ') || 'No one yet'))));
+  $('#go').disabled = !team;
+}
+
+function renderGame() {
+  const { me, clue, phase } = view;
+  const mine = view.teams.find((t) => t.id === me.teamId);
+  $('#who').replaceChildren(me.name, el('small', {}, mine.name));
+  $('#score').textContent = money(mine.score);
+  $('#score').classList.toggle('neg', mine.score < 0);
+  $('#clue').replaceChildren(...(clue ? [clue.category, ' ', el('b', {}, phase === 'wager' ? 'Daily Double' : money(clue.value))] : []));
+
+  const a = clue?.answering;
+  const set = (cls, big, small) => { $('#buzz').className = cls; $('#buzz').replaceChildren(big, ...(small ? [el('small', {}, small)] : [])); };
+  let note = '';
+  const live = phase === 'open' && !clue.guessed;
+  if (live && sentFor === clue.openId) set('sent', 'Buzzed');
+  else if (live) set('live', 'Buzz!');
+  else if (phase === 'answering' && a.playerId === me.id) set('mine', "You're in!", 'Say your answer');
+  else if (phase === 'answering' && a.playerId === null) a.teamId === me.teamId ? set('mine', 'Your team', 'Say your answer') : set('', a.team, 'Daily Double');
+  else if (phase === 'answering') set(clue.guessed ? 'out' : '', a.player, `${a.team} is answering`);
+  else if (clue?.guessed && phase === 'open') set('out', 'Already guessed');
+  else if (phase === 'reading') set('', 'Wait...', clue.isDD ? 'Daily Double' : 'Buzzers are locked');
+  else if (phase === 'wager') set('', 'Daily Double', view.control === me.teamId ? 'Tell the host your wager' : 'Another team is wagering');
+  else if (phase === 'revealed') set('', clue.result?.correct ? 'Correct' : 'No more guesses');
+  else if (phase === 'lobby') set('', "You're set", 'Waiting for the host to start');
+  else if (phase === 'board') set('', view.control === me.teamId ? 'Your pick' : 'Get ready', view.control === me.teamId ? 'Choose a category and value' : `${view.teams.find((t) => t.id === view.control)?.name ?? ''} is picking`);
+  else if (phase === 'intro') set('', `Round ${view.round + 1}`, 'Watch the board');
+  else set('', phase === 'final' ? 'Main game over' : 'Round over');
+  if (phase === 'lobby') $('#note').replaceChildren(el('button', { id: 'change', type: 'button', onclick: () => { editing = true; $('#name').value = me.name; team = me.teamId; render(); } }, 'Change name or team'));
+  else note = null;
+  if (note === null) $('#note').textContent = '';
+  if (live && !wasLive) navigator.vibrate?.(80);
+  const inId = a && (a.playerId === me.id) ? a.id : null;
+  if (inId && inId !== buzzedMine) navigator.vibrate?.([60, 50, 60]);
+  buzzedMine = inId;
+  wasLive = live;
+  tick();
+}
+
+function tick() {
+  if (!view?.me || $('#game').hidden) return;
+  const { clue, phase } = view;
+  const note = $('#note');
+  if (phase === 'answering') {
+    const s = Math.ceil((clue.answering.deadline - net.now()) / 1000);
+    note.textContent = s > 0 ? `${s} seconds to answer` : "Time's up";
+  } else if (phase === 'open') {
+    const s = Math.ceil(clockLeft(clue.clock, net.now()) / 1000);
+    note.textContent = s > 0 ? `Wrong answers lose points for ${s} more seconds` : 'No penalty for a wrong answer';
+  }
+}
+setInterval(tick, 200);
+
+// Fires as the finger lands. Marked as sent only so the button reacts; the server decides who won.
+const buzz = () => {
+  if (!view?.me || view.phase !== 'open' || view.clue.guessed || sentFor === view.clue.openId) return;
+  if (net.send({ t: 'buzz', openId: view.clue.openId })) { sentFor = view.clue.openId; renderGame(); }
+};
+$('#buzz').addEventListener('pointerdown', (e) => { e.preventDefault(); buzz(); });
+document.addEventListener('keydown', (e) => { if (e.code === 'Space' && !$('#game').hidden) { e.preventDefault(); if (!e.repeat) buzz(); } });
+document.addEventListener('contextmenu', (e) => { if (!$('#game').hidden) e.preventDefault(); });
+</script>
+</body>
+</html>

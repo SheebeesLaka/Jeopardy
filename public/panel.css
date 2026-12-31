@@ -1,0 +1,12 @@
+/* Host and editor pages */
+body { background: #0d0f1c; color: #eef0ff; font: 16px/1.4 system-ui, sans-serif; }
+button { background: #2a2f52; border: 1px solid #454c7c; border-radius: 6px; padding: 8px 12px; }
+button:hover:not(:disabled) { background: #363d69; }
+button:disabled { opacity: .35; cursor: default; }
+input, select, textarea { background: #fff; color: #000; border: 1px solid #454c7c; border-radius: 6px; padding: 7px 9px; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
+#login { max-width: 320px; margin: 15vh auto; padding: 20px; display: grid; gap: 14px; }
+#login h1 { font: 34px Anton, sans-serif; text-transform: uppercase; }
+#login input { font-size: 28px; letter-spacing: .3em; text-align: center; }
+#login button { padding: 14px; background: var(--gold); color: #000; font-weight: 700; }
+.bad { color: #ff8d82; }

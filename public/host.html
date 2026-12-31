@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Host - Evan Jeopardy</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="panel.css">
+<style>
+#app { max-width: 1240px; margin: auto; padding: 12px; display: grid; gap: 14px; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); align-items: start; }
+#top { grid-column: 1 / -1; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+#top b { font: 24px Anton, sans-serif; text-transform: uppercase; }
+#status { flex: 1; }
+section { background: #171a2e; border-radius: 10px; padding: 14px; }
+h2 { font-size: 16px; margin-bottom: 10px; }
+#stage { min-height: 250px; display: grid; gap: 12px; align-content: start; }
+.where { color: var(--gold); font-weight: 700; }
+.q { font-size: 24px; line-height: 1.3; }
+.a { font-size: 22px; font-weight: 700; background: #0b3d1e; border-radius: 8px; padding: 10px 14px; }
+.a small { display: block; font-size: 13px; font-weight: 400; opacity: .85; }
+.thumb { max-height: 130px; max-width: 100%; border-radius: 6px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.big { flex: 1; min-width: 130px; padding: 18px 12px; font-size: 20px; font-weight: 700; }
+.big small, .hint { font-size: 13px; font-weight: 400; opacity: .8; display: block; }
+.main { background: var(--gold); color: #000; border-color: var(--gold); }
+.main:hover:not(:disabled) { background: #f2bd68; }
+.yes { background: #0f7a35; } .yes:hover:not(:disabled) { background: #149444; }
+.no { background: #a81919; } .no:hover:not(:disabled) { background: #c82525; }
+.answering { background: #fff; color: #000; border-radius: 8px; padding: 10px 14px; font-size: 21px; font-weight: 700; display: flex; justify-content: space-between; gap: 10px; }
+#grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+#grid div { font-size: 12px; font-weight: 700; text-align: center; padding: 4px 2px; overflow-wrap: anywhere; display: grid; place-items: center; }
+#grid button { background: var(--blue); color: var(--gold); font: 20px Anton, sans-serif; padding: 10px 2px; border-color: #000; }
+#grid button:disabled { opacity: .3; }
+.team { border: 2px solid #2d3357; border-radius: 8px; padding: 10px; margin-bottom: 10px; display: grid; gap: 8px; }
+.team.on { border-color: var(--gold); }
+.team .name { flex: 1; min-width: 90px; font-weight: 700; }
+.team .score { width: 100px; text-align: right; font-weight: 700; }
+.p { display: flex; gap: 6px; align-items: center; font-size: 15px; }
+.p span:first-child { flex: 1; overflow-wrap: anywhere; }
+.p button, .p select { padding: 3px 7px; font-size: 13px; }
+.ping { font-size: 13px; opacity: .85; } .ping.bad { opacity: 1; font-weight: 700; }
+#toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #a81919; padding: 12px 20px; border-radius: 8px; font-weight: 600; max-width: 90vw; }
+@media (max-width: 800px) { #app { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<form id="login" hidden>
+  <h1>Host</h1>
+  <label for="pin">PIN from the server window</label>
+  <input id="pin" inputmode="numeric" autocomplete="off">
+  <div id="denied" class="bad" role="alert" hidden>That PIN did not work. After 8 tries, wait a minute.</div>
+  <button>Open host screen</button>
+</form>
+<div id="app" hidden>
+  <div id="top"><b id="phase"></b><span id="status"></span>
+    <button id="undo">Undo (U)</button><button id="endRound">End round</button><button id="newGame">New game</button><button id="edit">Edit clues</button></div>
+  <div style="display:grid;gap:14px">
+    <section id="stage"></section>
+    <section><div id="grid"></div></section>
+  </div>
+  <section><h2>Teams</h2><div id="teams"></div><button id="addTeam">Add team</button></section>
+</div>
+<div id="toast" role="alert" hidden></div>
+<script type="module">
+import { $, el, money, store, connect, clockLeft } from './shared.js';
+
+const pin = store('evan-jeopardy-pin');
+const given = /^#pin=(\w+)$/.exec(location.hash)?.[1]; // set when npm start opens this page
+if (given) { pin.set(given); history.replaceState(null, '', location.pathname); }
+let net, view, online = false, toastTimer, stageKey = '';
+const act = (type, extra = {}) => net.send({ t: 'act', action: { type, ...extra } });
+const ruling = (type) => act(type, { buzzId: view.clue?.answering?.id });
+const media = (cmd) => net.send({ t: 'media', cmd });
+
+function toast(text) {
+  $('#toast').textContent = text; $('#toast').hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('#toast').hidden = true; }, 4000);
+}
+
+function start() {
+  $('#login').hidden = true;
+  net = connect(() => ({ role: 'host', pin: pin.get() }), {
+    onStatus: (ok) => { online = ok; if (view) status(); },
+    onMessage: (m) => {
+      if (m.t === 'denied') { net.stop(); pin.set(null); $('#app').hidden = true; $('#login').hidden = false; $('#denied').hidden = false; }
+      if (m.t === 'error') toast(m.message);
+    },
+    onState: (v) => { view = v; $('#app').hidden = false; render(); },
+  });
+}
+$('#login').addEventListener('submit', (e) => { e.preventDefault(); pin.set($('#pin').value.trim()); $('#denied').hidden = true; start(); });
+pin.get() ? start() : ($('#login').hidden = false);
+
+$('#undo').onclick = () => net.send({ t: 'undo' });
+$('#endRound').onclick = () => confirm('End this round now? Unplayed clues will be skipped.') && act('endRound');
+$('#newGame').onclick = () => confirm('Start a new game? Scores go back to zero. Players and teams stay. This cannot be undone.') && act('newGame');
+$('#edit').onclick = () => open('/editor', '_blank');
+$('#addTeam').onclick = () => act('addTeam');
+
+const PHASES = { lobby: 'Lobby', intro: 'Reveal categories', board: 'Pick a clue', wager: 'Daily Double', reading: 'Read the clue', open: 'Buzzers open', answering: 'Answering', revealed: 'Answer shown', roundEnd: 'Round over', final: 'Final scores' };
+
+function status() {
+  $('#status').textContent = !online ? 'Reconnecting...' : view.boards ? 'TV connected' : 'TV board is not open';
+  $('#status').className = online && view.boards ? '' : 'bad';
+}
+
+function render() {
+  $('#phase').textContent = `${view.phase === 'lobby' || view.phase === 'final' ? '' : `Round ${view.round + 1}: `}${PHASES[view.phase]}`;
+  status();
+  $('#undo').disabled = !view.canUndo || view.phase === 'lobby';
+  $('#endRound').disabled = !['intro', 'board'].includes(view.phase);
+  $('#newGame').disabled = view.phase === 'lobby';
+  renderStage(); renderGrid(); renderTeams(); tick();
+}
+
+const big = (label, hint, cls, onclick) => el('button', { class: `big ${cls}`, onclick }, label, hint && el('small', {}, hint));
+
+function renderStage() {
+  // Only redraw when something here changed, so typing a wager is never interrupted.
+  const key = JSON.stringify([view.phase, view.round, view.revealedCats, view.clue && { ...view.clue, clock: 0 }, view.control, view.teams.map((t) => t.name), view.players.length > 0]);
+  if (key === stageKey) return;
+  stageKey = key;
+  const c = view.clue, out = [];
+  const controlName = view.teams.find((t) => t.id === view.control)?.name;
+  if (c) {
+    out.push(el('div', { class: 'where' }, `${view.categories[c.cat]} for ${money(c.value)}${c.isDD ? ' - Daily Double' : ''}${c.wager ? `, wagering ${money(c.wager)}` : ''}`));
+    if (view.phase === 'wager') {
+      const { min, max } = view.wagerLimits;
+      const input = el('input', { id: 'wager', type: 'number', min, max, step: 1, inputMode: 'numeric' });
+      out.push(el('div', {}, `Ask ${controlName} for a wager from ${money(min)} to ${money(max)}. The clue stays hidden until you set it.`),
+        el('form', { class: 'row', onsubmit: (e) => { e.preventDefault(); act('wager', { amount: Number(input.value) }); } }, input,
+          el('button', { type: 'button', onclick: () => { input.value = max; } }, 'Max'), el('button', { class: 'big main' }, 'Set wager and show clue')));
+      queueMicrotask(() => input.focus());
+    } else {
+      if (c.media?.type === 'image') out.push(el('img', { class: 'thumb', src: `/media/${c.media.file}`, alt: 'Clue photo' }));
+      out.push(el('div', { class: 'q' }, c.text || '(No text for this clue)'), el('div', { class: 'a' }, el('small', {}, 'Answer'), c.answer || '(No answer written)'));
+      if (c.media && c.media.type !== 'image' && view.phase !== 'revealed') out.push(el('div', { class: 'row' }, `${c.media.type === 'audio' ? 'Audio' : 'Video'} on the TV:`,
+        el('button', { onclick: () => media('play') }, 'Play (P)'), el('button', { onclick: () => media('pause') }, 'Pause'), el('button', { onclick: () => media('restart') }, 'From start')));
+    }
+    if (c.answering) out.push(el('div', { class: 'answering' }, el('span', {}, c.answering.player ? `${c.answering.player} (${c.answering.team})` : c.answering.team), el('span', { id: 'left' })));
+    const row = el('div', { class: 'row' });
+    if (view.phase === 'reading') row.append(big(c.isDD ? 'Start 10-second timer' : 'Open buzzers', 'Space', 'main', () => act('open')), big('Reveal answer', 'V', '', () => act('reveal')));
+    if (view.phase === 'open') row.append(big('Reveal answer', 'V', '', () => act('reveal')));
+    if (view.phase === 'answering') row.append(
+      big('Right', 'R', 'yes', () => ruling('right')),
+      big('Wrong', `W: ${c.answering.penalty ? `loses ${money(c.wager ?? c.value)}` : 'no penalty'}`, 'no', () => ruling('wrong')),
+      big('Cancel buzz', 'gives the guess back', '', () => ruling('cancelBuzz')));
+    if (view.phase === 'revealed') row.append(big('Back to board', 'Space', 'main', () => act('close')));
+    out.push(row);
+    if (view.phase === 'open') out.push(el('div', { id: 'penalty' }));
+    if (['wager', 'reading', 'open'].includes(view.phase)) out.push(el('div', {}, el('button', { onclick: () => confirm('Skip this clue without showing the answer?') && act('close') }, 'Skip clue')));
+  } else if (view.phase === 'lobby') {
+    out.push(el('div', { class: 'q' }, 'Players scan the code on the TV to join.'), el('div', { class: 'row' }, big('Start game', view.players.length ? 'A random team picks first' : 'Waiting for a player', 'main', () => act('start'))));
+  } else if (view.phase === 'intro') {
+    const done = view.revealedCats === view.categories.length;
+    out.push(el('div', { class: 'q' }, done ? `${controlName} picks first.` : `Next category: ${view.categories[view.revealedCats] || '(blank)'}`),
+      el('div', { class: 'row' }, big(done ? 'Start picking' : 'Reveal category', 'Space', 'main', () => act('revealCategory'))));
+  } else if (view.phase === 'board') out.push(el('div', { class: 'q' }, `${controlName} picks. Click the clue they call below.`));
+  else if (view.phase === 'roundEnd') out.push(el('div', { class: 'q' }, 'That is the end of the round.'), el('div', { class: 'row' }, big(view.round ? 'Show final scores' : 'Start Double Jeopardy', view.round ? '' : 'Last place picks first', 'main', () => act('nextRound'))));
+  else out.push(el('div', { class: 'q' }, 'Main game over. Next up: the Krillion.'));
+  $('#stage').replaceChildren(...out);
+}
+
+function renderGrid() {
+  const kids = view.categories.map((c) => el('div', {}, c || '(blank)'));
+  for (let i = 0; i < 5; i++) for (let c = 0; c < view.categories.length; c++) kids.push(el('button', {
+    disabled: view.phase !== 'board' || !view.grid[c][i], 'aria-label': `${view.categories[c]} for ${money(view.values[i])}`, onclick: () => act('select', { cat: c, row: i }),
+  }, view.grid[c][i] ? `$${view.values[i]}` : '\u00a0'));
+  $('#grid').replaceChildren(...kids);
+}
+
+function renderTeams() {
+  if ($('#teams').contains(document.activeElement) && ['INPUT', 'SELECT'].includes(document.activeElement.tagName)) return;
+  $('#teams').replaceChildren(...view.teams.map((t) => {
+    const players = view.players.filter((p) => p.teamId === t.id);
+    const commit = (fn) => ({ onchange: (e) => fn(e.target), onkeydown: (e) => e.key === 'Enter' && e.target.blur(), onblur: () => setTimeout(renderTeams) });
+    return el('div', { class: `team ${t.id === view.control ? 'on' : ''}` },
+      el('div', { class: 'row' },
+        el('input', { class: 'name', value: t.name, maxLength: 18, 'aria-label': 'Team name', ...commit((i) => act('renameTeam', { teamId: t.id, name: i.value })) }),
+        el('input', { class: 'score', type: 'number', step: 1, value: t.score, 'aria-label': `${t.name} score`, ...commit((i) => act('setScore', { teamId: t.id, score: i.value === '' ? NaN : Number(i.value) })) })),
+      ...players.map((p) => el('div', { class: 'p' }, el('span', {}, p.name + (p.guessed ? ' (guessed)' : '')),
+        el('span', { class: `ping ${p.ping == null || p.ping > 150 ? 'bad' : ''}` }, p.ping == null ? 'offline' : `${p.ping} ms`),
+        view.teams.length > 1 && el('select', { 'aria-label': `Team for ${p.name}`, ...commit((i) => { act('movePlayer', { playerId: p.id, teamId: i.value }); i.blur(); }) },
+          ...view.teams.map((o) => el('option', { value: o.id, selected: o.id === t.id }, o.name))),
+        el('button', { onclick: () => confirm(`Remove ${p.name} from the game?`) && act('removePlayer', { playerId: p.id }) }, 'Remove'))),
+      el('div', { class: 'row' },
+        view.phase !== 'lobby' && (t.id === view.control ? el('span', { class: 'where' }, 'Picking') : el('button', { onclick: () => act('setControl', { teamId: t.id }) }, 'Give them the pick')),
+        !players.length && view.teams.length > 1 && el('button', { onclick: () => act('removeTeam', { teamId: t.id }) }, 'Remove team')));
+  }));
+}
+
+function tick() {
+  if (!view?.clue) return;
+  const { answering, clock } = view.clue;
+  if (answering && $('#left')) {
+    const s = Math.ceil((answering.deadline - net.now()) / 1000);
+    $('#left').textContent = s > 0 ? `${s}s` : "Time's up";
+  }
+  if (view.phase === 'open' && $('#penalty')) {
+    const s = Math.ceil(clockLeft(clock, net.now()) / 1000);
+    $('#penalty').textContent = s > 0 ? `Penalty lifts in ${s}s` : 'No penalty for wrong answers now';
+  }
+}
+setInterval(tick, 200);
+
+document.addEventListener('keydown', (e) => {
+  if (!view || e.repeat || e.ctrlKey || e.metaKey || e.altKey || ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+  const p = view.phase, k = e.key.toLowerCase();
+  if (k === ' ') {
+    e.preventDefault(); // otherwise Space would also press whichever button was clicked last
+    if (p === 'reading') act('open'); else if (p === 'revealed') act('close'); else if (p === 'intro') act('revealCategory');
+  } else if (k === 'r' && p === 'answering') ruling('right');
+  else if (k === 'w' && p === 'answering') ruling('wrong');
+  else if (k === 'v' && ['reading', 'open'].includes(p)) act('reveal');
+  else if (k === 'p') media('play');
+  else if (k === 'u' && p !== 'lobby') net.send({ t: 'undo' });
+});
+document.addEventListener('keyup', (e) => { if (e.key === ' ' && e.target.tagName === 'BUTTON') e.preventDefault(); });
+</script>
+</body>
+</html>

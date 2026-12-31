@@ -1,0 +1,71 @@
+html, body { height: 100%; background: #000; overflow: hidden; cursor: none; }
+body.pre { cursor: auto; }
+/* Everything is laid out on a 1920x1080 stage, then scaled to fit any TV. */
+#stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 0 0; color: #fff; background: #000; overflow: hidden; font-family: Anton, sans-serif; }
+#area { position: absolute; left: 0; top: 0; width: 1920px; height: 868px; }
+
+#grid { position: absolute; inset: 12px 12px 0; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: 172px repeat(5, 1fr); gap: 9px; }
+.cat, .tile { background: var(--blue); display: grid; place-items: center; text-align: center; overflow: hidden; }
+.cat { margin-bottom: 11px; padding: 8px 14px; font-size: 48px; line-height: 1.12; text-transform: uppercase; text-shadow: 4px 4px 0 #000; }
+.cat.logo { color: var(--gold); }
+.cat span { display: block; max-width: 100%; }
+.tile { color: var(--gold); font-size: 88px; line-height: 1; text-shadow: 6px 6px 0 #000; }
+.tile.hide span { visibility: hidden; }
+.flip { animation: flip .5s ease-out; }
+@keyframes flip { from { transform: rotateX(90deg); } }
+.called { animation: called .5s steps(2) 1; }
+
+#clue { position: absolute; inset: 0; background: var(--blue); display: flex; flex-direction: column; overflow: hidden; }
+#clueHead { display: flex; justify-content: space-between; align-items: center; padding: 26px 48px 0; font-size: 38px; text-transform: uppercase; text-shadow: 3px 3px 0 #000; height: 84px; }
+#clueHead b { color: var(--gold); font-weight: 400; }
+#clueBody { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 14px 110px 20px; }
+#media { flex: 1.9; min-height: 0; width: 100%; display: flex; justify-content: center; align-items: center; }
+#media img, #media video { max-width: 100%; max-height: 100%; width: 100%; height: 100%; object-fit: contain; }
+#wave { display: flex; gap: 14px; align-items: center; height: 240px; }
+#wave i { width: 18px; height: 100%; background: #fff; transform: scaleY(.08); }
+#text { flex: 1; min-height: 0; width: 100%; display: grid; place-items: center; text-align: center; overflow: hidden; font: 700 76px/1.32 Clue, Georgia, serif; text-transform: uppercase; text-shadow: 5px 5px 0 #000; }
+#text span { display: block; max-width: 100%; overflow-wrap: break-word; }
+#answer { width: 100%; text-align: center; color: var(--gold); font-size: 62px; line-height: 1.2; text-transform: uppercase; text-shadow: 4px 4px 0 #000; overflow-wrap: break-word; padding-bottom: 24px; flex: none; }
+#foot { height: 124px; flex: none; display: flex; align-items: center; justify-content: center; padding: 0 48px 22px; position: relative; }
+#lights { position: absolute; inset: 0; border: 16px solid #fff; box-shadow: inset 0 0 50px #fff9; pointer-events: none; }
+#who { font-size: 52px; text-transform: uppercase; text-shadow: 4px 4px 0 #000; line-height: 1.1; margin-bottom: 12px; text-align: center; white-space: nowrap; }
+#lamps { display: flex; gap: 12px; justify-content: center; }
+#lamps i { width: 96px; height: 24px; background: #0a0d3a; border: 2px solid #000; }
+#lamps i.on { background: #ff2a1a; box-shadow: 0 0 18px #ff5a4a; }
+#penalty { font-size: 34px; text-transform: uppercase; text-shadow: 3px 3px 0 #000; }
+#penalty.free { background: var(--gold); color: #000; text-shadow: none; padding: 8px 22px; font-size: 40px; }
+
+#dd { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; background: var(--blue); }
+#dd div { font-size: 250px; line-height: 1.08; color: var(--gold); text-transform: uppercase; text-shadow: 12px 12px 0 #000; }
+#dd p { font-size: 54px; margin-top: 34px; text-shadow: 4px 4px 0 #000; }
+
+#strip { position: absolute; left: 12px; right: 12px; bottom: 12px; height: 188px; display: flex; gap: 12px; justify-content: center; }
+.pod { flex: 1; max-width: 620px; min-width: 0; background: #11131f; border: 6px solid #11131f; display: grid; grid-template-rows: 82px 1fr; }
+.pod .s { background: var(--blue); font-size: 62px; display: grid; place-items: center; text-shadow: 4px 4px 0 #000; }
+.pod .s.neg { color: #ff6a5a; }
+.pod .n { padding: 6px 14px; text-align: center; min-width: 0; display: grid; align-content: center; }
+.pod .n b { font: 44px/1 Hand, cursive; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 2px 0; }
+.pod .n small { font: 600 20px/1.3 system-ui, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pod.pick { border-color: var(--gold); }
+.pod.in { background: #fff; border-color: #fff; color: #000; }
+.pod.in .s { color: #fff; } .pod.in .s.neg { color: #ff6a5a; }
+.pod.good .s { animation: good 1.4s; } .pod.badly .s { animation: badly 1.4s; }
+@keyframes good { 0%, 60% { background: #0c9a3e; } } @keyframes badly { 0%, 60% { background: #c01212; } }
+
+#lobby, #standings { position: absolute; inset: 0; background: var(--blue); display: grid; }
+#lobby { grid-template-columns: 1fr 620px; gap: 70px; align-items: center; padding: 60px 110px; }
+.title { font-size: 270px; line-height: 1.04; text-transform: uppercase; text-shadow: 12px 12px 0 #000; }
+.title b { font-weight: 400; color: var(--gold); display: block; }
+.join { text-align: center; font-size: 46px; text-shadow: 4px 4px 0 #000; }
+.join img { width: 540px; height: 540px; display: block; margin: 0 auto 22px; background: #fff; }
+.join small { font: 700 32px system-ui; display: block; margin-top: 8px; text-shadow: none; }
+#standings { place-content: center; justify-items: center; gap: 26px; text-align: center; }
+#standings h1 { font-size: 130px; font-weight: 400; color: var(--gold); text-transform: uppercase; text-shadow: 8px 8px 0 #000; }
+#standings div { font-size: 74px; line-height: 1.15; text-shadow: 5px 5px 0 #000; display: flex; justify-content: space-between; gap: 90px; width: 1100px; }
+#standings div span:first-child { font-family: Hand, cursive; }
+
+/* Covers the screen to catch the click, but leaves the start menu and QR code readable. */
+#start { position: fixed; inset: 0; width: 100%; background: none; border: 0; z-index: 5; display: flex; justify-content: center; align-items: flex-start; padding-top: 2vh; }
+#start span { background: var(--gold); color: #000; font: 700 max(16px, 1.5vw) system-ui; padding: .5em 1.2em; border-radius: 6px; }
+#offline { position: absolute; right: 0; top: 0; background: #a30000; padding: 12px 24px; font: 700 28px system-ui; }
+@media (prefers-reduced-motion: reduce) { .flip, .called { animation: none; } }
