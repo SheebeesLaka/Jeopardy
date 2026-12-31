@@ -1,5 +1,6 @@
 import { $, el, money, connect, clockLeft } from './shared.js';
 import { sounds, unlock } from './sounds.js';
+import { renderKrillion, tickKrillion, pending } from './krillion.js';
 
 let view = null, shownEvent = null, clueKey = null, gridKey = null, timers = [], timeUpFor = null, wasFree = null, stageKey = '';
 const shownScores = new Map();
@@ -57,6 +58,7 @@ function render(ev, prev) {
   if (!$('#standings').hidden) renderStandings();
   renderGrid(ev, prev);
   renderClue(ev, prev);
+  renderKrillion(view, fit, prev === view);
   renderStrip(ev);
   if (ev) (ev.type === 'round' ? sounds.fill : ev.type === 'reveal' || ev.type === 'undo' ? null : sounds[ev.type])?.();
   tick();
@@ -156,12 +158,15 @@ function renderClue(ev) {
 }
 
 function renderStrip(ev) {
+  const now = net.now();
   const live = view.clue?.answering?.teamId;
-  $('#strip').replaceChildren(...view.teams.map((t) => {
+  $('#strip').replaceChildren(...view.teams.map((team) => {
+    const t = { ...team, score: team.score - pending(view, team.id, now) };
+    const locked = view.kr?.locked.includes(t.id);
     const s = el('div', { class: 's' });
     const changed = ev?.teamId === t.id && ev.delta;
-    const pod = el('div', { class: `pod ${t.id === view.control && !['lobby', 'final', 'roundEnd'].includes(view.phase) ? 'pick' : ''} ${t.id === live ? 'in' : ''} ${changed ? (ev.delta > 0 ? 'good' : 'badly') : ''}` },
-      s, el('div', { class: 'n' }, el('b', {}, t.name), el('small', {}, t.players.join(', ') || (view.phase === 'lobby' ? 'Waiting for players' : ''))));
+    const pod = el('div', { class: `pod ${t.id === view.control && !view.kr && !['lobby', 'final', 'roundEnd'].includes(view.phase) ? 'pick' : ''} ${t.id === live || locked ? 'in' : ''} ${changed ? (ev.delta > 0 ? 'good' : 'badly') : ''}` },
+      s, el('div', { class: 'n' }, el('b', {}, t.name), el('small', {}, locked ? 'Answer locked in' : t.players.join(', ') || (view.phase === 'lobby' ? 'Waiting for players' : ''))));
     const put = (n) => { s.textContent = money(n); s.classList.toggle('neg', n < 0); };
     const from = shownScores.get(t.id) ?? t.score;
     shownScores.set(t.id, t.score);
@@ -216,6 +221,7 @@ drawWave();
 
 // ---------- clocks ----------
 function tick() {
+  if (view?.kr) for (const r of tickKrillion(view, net.now(), calm)) renderStrip(r.fresh ? { teamId: r.teamId, delta: r.points } : null);
   const c = view?.clue;
   if (!c || view.phase === 'wager') return;
   const now = net.now();

@@ -69,3 +69,39 @@ body.pre { cursor: auto; }
 #start span { background: var(--gold); color: #000; font: 700 max(16px, 1.5vw) system-ui; padding: .5em 1.2em; border-radius: 6px; }
 #offline { position: absolute; right: 0; top: 0; background: #a30000; padding: 12px 24px; font: 700 28px system-ui; }
 @media (prefers-reduced-motion: reduce) { .flip, .called { animation: none; } }
+
+/* The Krillion: the same blue at the surface, getting darker with depth. */
+#krillion { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(var(--blue), #050a86 45%, #020430 85%, #01021a); }
+.krHead { display: flex; justify-content: space-between; align-items: center; padding: 26px 48px 0; height: 84px; font-size: 38px; text-transform: uppercase; text-shadow: 3px 3px 0 #000; }
+.krHead b { color: var(--gold); font-weight: 400; }
+.krQ { height: 540px; padding: 10px 130px; display: grid; place-items: center; text-align: center; overflow: hidden; font: 700 92px/1.3 Clue, Georgia, serif; text-transform: uppercase; text-shadow: 5px 5px 0 #000; }
+.krQ.small { height: 88px; padding: 2px 60px; line-height: 1.05; text-shadow: 3px 3px 0 #000; }
+.krQ span { display: block; max-width: 100%; overflow-wrap: break-word; }
+.krFoot { height: 220px; display: grid; place-items: center; font-size: 54px; text-transform: uppercase; text-shadow: 4px 4px 0 #000; }
+#krClock { font-size: 190px; line-height: 1; color: var(--gold); text-shadow: 9px 9px 0 #000; }
+#krClock.low { color: #ff6a5a; }
+.weigh { display: flex; align-items: center; gap: 44px; font-size: 84px; color: var(--gold); }
+.sub { width: 116px; flex: none; } .sub svg { display: block; width: 100%; }
+.weigh .sub { width: 220px; animation: bob 2.4s ease-in-out infinite alternate; }
+@keyframes bob { from { transform: translateY(-12px) rotate(-3deg); } to { transform: translateY(12px) rotate(3deg); } }
+.krTitle { position: absolute; left: 100px; top: 110px; width: 930px; font-size: 250px; line-height: 1; text-transform: uppercase; color: var(--gold); text-shadow: 12px 12px 0 #000; }
+.krTitle small { display: block; font-size: 110px; color: #fff; text-shadow: 7px 7px 0 #000; margin-bottom: 14px; }
+.krTitle p { font: 700 42px/1.35 Clue, Georgia, serif; color: #fff; text-shadow: 3px 3px 0 #000; text-transform: none; margin-top: 48px; }
+.krTiers { position: absolute; right: 100px; top: 96px; width: 700px; }
+.krTiers div { display: flex; justify-content: space-between; align-items: center; height: 135px; font-size: 54px; text-transform: uppercase; text-shadow: 4px 4px 0 #000; border-bottom: 3px solid #fff4; }
+.krTiers div:last-child { border: 0; } .krTiers b { font-weight: 400; color: var(--gold); }
+.lane { position: absolute; left: 0; width: 100%; height: 130px; border-top: 3px solid #fff5; padding: 20px 0 0 48px; text-transform: uppercase; text-shadow: 3px 3px 0 #000; }
+.lane b { display: block; font-weight: 400; font-size: 40px; line-height: 1.15; } .lane span { color: var(--gold); font-size: 34px; line-height: 1.2; }
+.dive { position: absolute; height: 124px; padding: 0 8px; display: flex; align-items: center; gap: 14px; }
+.dive .sub { width: 118px; }
+.dive.landed .sub { filter: drop-shadow(0 0 14px #ffd68a); } .dive.echoless .sub { filter: grayscale(1); opacity: .7; }
+.tag { flex: 1; min-width: 0; text-shadow: 3px 3px 0 #000; }
+.tag > * { display: block; overflow: hidden; font-style: normal; font-weight: 400; }
+.tag i { font: 27px/1.05 Hand, cursive; white-space: nowrap; text-overflow: ellipsis; }
+.tag b { font-size: 31px; line-height: 1.12; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.tag em { color: var(--gold); font-size: 27px; line-height: 1.05; }
+.dive.slim { flex-direction: column; gap: 0; } .slim .sub { width: 62px; } .slim .tag { flex: none; width: 100%; text-align: center; }
+.slim .tag b { font-size: 29px; -webkit-line-clamp: 1; overflow-wrap: normal; word-break: break-all; }
+.slim .tag i, .slim .tag em { font-size: 25px; }
+.echoless .tag em { color: #ff9a8e; }
+@media (prefers-reduced-motion: reduce) { .weigh .sub { animation: none; } }

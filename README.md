@@ -10,12 +10,25 @@
 If the QR code shows the wrong address, start with the right one: `$env:HOST_IP='192.168.x.x'; npm start`
 
 ## Host keys
-Space: reveal category, open buzzers, back to board. R: right. W: wrong. V: reveal answer. P: play clip. U: undo.
+Space: reveal category, open buzzers, back to board. R: right. W: wrong. V: reveal answer. P: play clip. U: undo. In the Krillion, Space moves to the next step.
 
 ## Writing clues
 Open `/editor` and enter the PIN. Changes save by themselves. Clues live in `data/game.json` and clips in `data/media`; copy the `data` folder to back everything up. If a video does not play in the editor, it will not play on the TV: convert it to mp4 (H.264).
 
 Double-click the dollar bar at the top of a clue (or any empty part of its card) to make it a Daily Double, and again to undo that. The standard is 1 in Jeopardy and 2 in Double Jeopardy. If a round has none chosen, the game places the standard number at random.
+
+## The Krillion
+Write up to 5 questions in the editor's Krillion tab, with the answers you expect and a tier for each. Blank questions are skipped. It starts from the host screen after round 2.
+
+Read the question, then start the 60 seconds. One phone types for each team: whoever joined that team first, or a teammate if that phone drops off. When time runs out, whatever is typed counts. You then judge each answer (accept a listed match, choose a tier, or reject it) and press Reveal. Nothing shows as wrong before that. Points are added to the Jeopardy scores.
+
+| Tier | Points |
+|---|---|
+| Plankton | $600 |
+| Schooler | $1,200 |
+| Rare | $1,800 |
+| Deep Cut | $2,400 |
+| One in a Krillion | $3,000 |
 
 Every start opens on the start menu with a new game. Teams and players carry over, but stopping the server ends the game in progress.
 

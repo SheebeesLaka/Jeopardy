@@ -39,6 +39,11 @@ h2 { font-size: 16px; margin-bottom: 10px; }
 .p span:first-child { flex: 1; overflow-wrap: anywhere; }
 .p button, .p select { padding: 3px 7px; font-size: 13px; }
 .ping { font-size: 13px; opacity: .85; } .ping.bad { opacity: 1; font-weight: 700; }
+.listed { columns: 2; font-size: 14px; } .listed div { break-inside: avoid; padding: 1px 0; } .listed b { color: var(--gold); font-weight: 600; }
+.judge { border: 2px solid #a8701c; border-radius: 8px; padding: 10px; display: grid; gap: 8px; }
+.judge.done { border-color: #2d3357; }
+.judge .typed { font-size: 22px; font-weight: 700; overflow-wrap: anywhere; }
+.judge button { font-size: 14px; } .judge button[aria-pressed=true] { background: var(--gold); color: #000; border-color: var(--gold); }
 #toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #a81919; padding: 12px 20px; border-radius: 8px; font-weight: 600; max-width: 90vw; }
 @media (max-width: 800px) { #app { grid-template-columns: minmax(0, 1fr); } }
 </style>
@@ -56,7 +61,7 @@ h2 { font-size: 16px; margin-bottom: 10px; }
     <button id="undo">Undo (U)</button><button id="endRound">End round</button><button id="newGame">New game</button><button id="edit">Edit clues</button></div>
   <div style="display:grid;gap:14px">
     <section id="stage"></section>
-    <section><div id="grid"></div></section>
+    <section id="gridBox"><div id="grid"></div></section>
   </div>
   <section><h2>Teams</h2><div id="teams"></div><button id="addTeam">Add team</button></section>
 </div>
@@ -97,7 +102,8 @@ $('#newGame').onclick = () => confirm('Start a new game? Scores go back to zero.
 $('#edit').onclick = () => open('/editor', '_blank');
 $('#addTeam').onclick = () => act('addTeam');
 
-const PHASES = { lobby: 'Lobby', intro: 'Reveal categories', board: 'Pick a clue', wager: 'Daily Double', reading: 'Read the clue', open: 'Buzzers open', answering: 'Answering', revealed: 'Answer shown', roundEnd: 'Round over', final: 'Final scores' };
+const PHASES = { lobby: 'Lobby', intro: 'Reveal categories', board: 'Pick a clue', wager: 'Daily Double', reading: 'Read the clue', open: 'Buzzers open', answering: 'Answering', revealed: 'Answer shown', roundEnd: 'Round over', final: 'Final scores',
+  krIntro: 'The Krillion', krRead: 'Read the question', krAnswer: 'Teams are typing', krJudge: 'Judge the answers', krReveal: 'Reveal' };
 
 function status() {
   $('#status').textContent = !online ? 'Reconnecting...' : view.boards ? 'TV connected' : 'TV board is not open';
@@ -105,11 +111,12 @@ function status() {
 }
 
 function render() {
-  $('#phase').textContent = `${view.phase === 'lobby' || view.phase === 'final' ? '' : `Round ${view.round + 1}: `}${PHASES[view.phase]}`;
+  $('#phase').textContent = `${view.phase === 'lobby' || view.phase === 'final' || view.phase === 'krIntro' ? '' : view.kr ? `Krillion ${view.kr.n} of ${view.kr.total}: ` : `Round ${view.round + 1}: `}${PHASES[view.phase]}`;
   status();
   $('#undo').disabled = !view.canUndo || view.phase === 'lobby';
   $('#endRound').disabled = !['intro', 'board'].includes(view.phase);
   $('#newGame').disabled = view.phase === 'lobby';
+  $('#gridBox').hidden = !!view.kr;
   renderStage(); renderGrid(); renderTeams(); tick();
 }
 
@@ -117,12 +124,13 @@ const big = (label, hint, cls, onclick) => el('button', { class: `big ${cls}`, o
 
 function renderStage() {
   // Only redraw when something here changed, so typing a wager is never interrupted.
-  const key = JSON.stringify([view.phase, view.round, view.revealedCats, view.clue && { ...view.clue, clock: 0 }, view.control, view.teams.map((t) => t.name), view.players.length > 0]);
+  const key = JSON.stringify([view.phase, view.round, view.revealedCats, view.clue && { ...view.clue, clock: 0 }, view.control, view.teams.map((t) => t.name), view.players.length > 0, view.kr, view.krCount]);
   if (key === stageKey) return;
   stageKey = key;
   const c = view.clue, out = [];
   const controlName = view.teams.find((t) => t.id === view.control)?.name;
-  if (c) {
+  if (view.kr) out.push(...krStage());
+  else if (c) {
     out.push(el('div', { class: 'where' }, `${view.categories[c.cat]} for ${money(c.value)}${c.isDD ? ' - Daily Double' : ''}${c.wager ? `, wagering ${money(c.wager)}` : ''}`));
     if (view.phase === 'wager') {
       const { min, max } = view.wagerLimits;
@@ -156,10 +164,43 @@ function renderStage() {
     out.push(el('div', { class: 'q' }, done ? `${controlName} picks first.` : `Next category: ${view.categories[view.revealedCats] || '(blank)'}`),
       el('div', { class: 'row' }, big(done ? 'Start picking' : 'Reveal category', 'Space', 'main', () => act('revealCategory'))));
   } else if (view.phase === 'board') out.push(el('div', { class: 'q' }, `${controlName} picks. Click the clue they call below.`));
-  else if (view.phase === 'roundEnd') out.push(el('div', { class: 'q' }, 'That is the end of the round.'), el('div', { class: 'row' }, big(view.round ? 'Show final scores' : 'Start Double Jeopardy', view.round ? '' : 'Last place picks first', 'main', () => act('nextRound'))));
-  else out.push(el('div', { class: 'q' }, 'Main game over. Next up: the Krillion.'));
-  $('#stage').replaceChildren(...out);
+  else if (view.phase === 'roundEnd' && view.round) out.push(
+    el('div', { class: 'q' }, 'That is the end of round 2.'),
+    !view.krCount && el('div', {}, 'The Krillion has no questions yet. Add some in the editor to play it.'),
+    el('div', { class: 'row' }, view.krCount > 0 && big('Start the Krillion', `${view.krCount} question${view.krCount === 1 ? '' : 's'}`, 'main', () => act('krStart')),
+      big(view.krCount ? 'Skip to final scores' : 'Show final scores', '', view.krCount ? '' : 'main', () => act('nextRound'))));
+  else if (view.phase === 'roundEnd') out.push(el('div', { class: 'q' }, 'That is the end of the round.'), el('div', { class: 'row' }, big('Start Double Jeopardy', 'Last place picks first', 'main', () => act('nextRound'))));
+  else out.push(el('div', { class: 'q' }, 'Game over. Final scores are on the TV.'));
+  $('#stage').replaceChildren(...out.filter(Boolean));
 }
+
+function krStage() {
+  const { kr, phase } = view, last = kr.n === kr.total;
+  if (phase === 'krIntro') return [el('div', { class: 'q' }, 'Explain the rules: one answer per team, 60 seconds each, rarer answers go deeper.'), el('div', { class: 'row' }, big('Show question 1', 'Space', 'main', () => act('krNext')))];
+  const out = [el('div', { class: 'q' }, kr.text)];
+  const tierName = (i) => `${kr.tiers[i].name}, ${money(kr.tiers[i].points)}`;
+  const listed = () => el('details', {}, el('summary', {}, `${kr.answers.length} listed answer${kr.answers.length === 1 ? '' : 's'}`), el('div', { class: 'listed' },
+    [...kr.answers].sort((a, b) => b.tier - a.tier).map((a) => el('div', {}, `${a.text} `, el('b', {}, tierName(a.tier))))));
+  if (phase === 'krRead') out.push(el('div', { class: 'row' }, big('Start 60 seconds', 'Space, after you read it aloud', 'main', () => act('krOpen'))), listed(),
+    el('div', {}, el('button', { onclick: () => confirm('Skip this question?') && act('krNext') }, 'Skip question')));
+  if (phase === 'krAnswer') out.push(el('div', { class: 'answering' }, el('span', {}, 'Teams are typing'), el('span', { id: 'left' })),
+    ...view.teams.filter((t) => kr.captains[t.id] != null).map((t) => el('div', {}, `${t.name}: `, el('b', {}, kr.locked.includes(t.id) ? 'locked in' : `waiting for ${kr.captains[t.id]}`))),
+    el('div', {}, el('button', { onclick: () => confirm('End the time now? Whatever is typed will count.') && act('krTime') }, 'End time now')));
+  if (phase === 'krJudge') {
+    const left = kr.entries.filter((e) => !e.ruling).length;
+    out.push(...kr.entries.map((e) => {
+      const r = e.ruling, on = (yes) => ({ 'aria-pressed': String(!!yes) });
+      return el('div', { class: `judge ${r ? 'done' : ''}` }, el('div', {}, e.team), el('div', { class: 'typed' }, e.text || '(no answer)'),
+        e.suggestions.length > 0 && el('div', { class: 'row' }, 'Listed:', e.suggestions.map((m) => el('button', { ...on(r?.as === m.text && r.tier === m.tier), onclick: () => act('krRule', { teamId: e.teamId, answer: m.index }) }, `${m.text} (${tierName(m.tier)}${m.exact ? ', exact' : ''})`))),
+        el('div', { class: 'row' }, e.suggestions.length ? 'Or:' : 'No listed match:', kr.tiers.map((t, i) => el('button', { ...on(r && r.as === null && r.tier === i), onclick: () => act('krRule', { teamId: e.teamId, tier: i }) }, t.name)),
+          el('button', { ...on(r && r.tier === null), onclick: () => act('krRule', { teamId: e.teamId, tier: null }) }, 'Reject, $0')));
+    }), el('div', { class: 'row' }, el('button', { class: 'big main', disabled: left > 0, onclick: () => act('krReveal') }, 'Reveal', el('small', {}, left ? `${left} still to judge` : 'Space'))), listed());
+  }
+  if (phase === 'krReveal') out.push(...kr.results.map((r) => el('div', {}, `${view.teams.find((t) => t.id === r.teamId)?.name}: ${r.text || '(no answer)'}${r.as && r.as.toLowerCase() !== r.text.toLowerCase() ? `, counted as ${r.as}` : ''}. `, el('b', {}, r.tier == null ? 'No echo, $0' : tierName(r.tier)))),
+    el('div', { class: 'row' }, big(last ? 'Show final scores' : 'Next question', 'Space, once every submarine has landed', 'main', () => act('krNext'))));
+  return out;
+}
+const krDone = () => view.kr.results.every((r) => net.now() > r.landAt);
 
 function renderGrid() {
   const kids = view.categories.map((c) => el('div', {}, c || '(blank)'));
@@ -174,7 +215,7 @@ function renderTeams() {
   $('#teams').replaceChildren(...view.teams.map((t) => {
     const players = view.players.filter((p) => p.teamId === t.id);
     const commit = (fn) => ({ onchange: (e) => fn(e.target), onkeydown: (e) => e.key === 'Enter' && e.target.blur(), onblur: () => setTimeout(renderTeams) });
-    return el('div', { class: `team ${t.id === view.control ? 'on' : ''}` },
+    return el('div', { class: `team ${t.id === view.control && !view.kr && view.phase !== 'final' ? 'on' : ''}` },
       el('div', { class: 'row' },
         el('input', { class: 'name', value: t.name, maxLength: 18, 'aria-label': 'Team name', ...commit((i) => act('renameTeam', { teamId: t.id, name: i.value })) }),
         el('input', { class: 'score', type: 'number', step: 1, value: t.score, 'aria-label': `${t.name} score`, ...commit((i) => act('setScore', { teamId: t.id, score: i.value === '' ? NaN : Number(i.value) })) })),
@@ -184,12 +225,13 @@ function renderTeams() {
           ...view.teams.map((o) => el('option', { value: o.id, selected: o.id === t.id }, o.name))),
         el('button', { onclick: () => confirm(`Remove ${p.name} from the game?`) && act('removePlayer', { playerId: p.id }) }, 'Remove'))),
       el('div', { class: 'row' },
-        view.phase !== 'lobby' && (t.id === view.control ? el('span', { class: 'where' }, 'Picking') : el('button', { onclick: () => act('setControl', { teamId: t.id }) }, 'Give them the pick')),
+        view.phase !== 'lobby' && view.phase !== 'final' && !view.kr && (t.id === view.control ? el('span', { class: 'where' }, 'Picking') : el('button', { onclick: () => act('setControl', { teamId: t.id }) }, 'Give them the pick')),
         !players.length && view.teams.length > 1 && el('button', { onclick: () => act('removeTeam', { teamId: t.id }) }, 'Remove team')));
   }));
 }
 
 function tick() {
+  if (view?.phase === 'krAnswer' && $('#left')) $('#left').textContent = `${Math.max(0, Math.ceil((view.kr.deadline - net.now()) / 1000))}s`;
   if (!view?.clue) return;
   const { answering, clock } = view.clue;
   if (answering && $('#left')) {
@@ -209,6 +251,8 @@ document.addEventListener('keydown', (e) => {
   if (k === ' ') {
     e.preventDefault(); // otherwise Space would also press whichever button was clicked last
     if (p === 'reading') act('open'); else if (p === 'revealed') act('close'); else if (p === 'intro') act('revealCategory');
+    else if (p === 'krIntro') act('krNext'); else if (p === 'krRead') act('krOpen');
+    else if (p === 'krJudge' && view.kr.entries.every((x) => x.ruling)) act('krReveal'); else if (p === 'krReveal' && krDone()) act('krNext');
   } else if (k === 'r' && p === 'answering') ruling('right');
   else if (k === 'w' && p === 'answering') ruling('wrong');
   else if (k === 'v' && ['reading', 'open'].includes(p)) act('reveal');

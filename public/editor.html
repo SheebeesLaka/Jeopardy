@@ -32,6 +32,11 @@ textarea { width: 100%; resize: vertical; min-height: 84px; }
 .file { position: relative; overflow: hidden; background: #2a2f52; border: 1px solid #454c7c; border-radius: 6px; padding: 6px 10px; }
 .file:focus-within { outline: 3px solid var(--gold); }
 .file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+#kr { padding: 16px; display: grid; gap: 16px; max-width: 1100px; }
+#kr .card header { cursor: default; } #kr .card header:hover { background: #22274a; }
+#kr textarea { min-height: 60px; }
+.ans { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) 230px auto; gap: 8px; }
+.ans.head { font-size: 13px; }
 </style>
 </head>
 <body>
@@ -43,13 +48,15 @@ textarea { width: 100%; resize: vertical; min-height: 84px; }
   <button>Open editor</button>
 </form>
 <div id="app" hidden>
-  <div id="top"><b>Clue editor</b><button class="tab" data-r="0">Jeopardy</button><button class="tab" data-r="1">Double Jeopardy</button><span id="count"></span><span id="saved" role="status"></span></div>
+  <div id="top"><b>Clue editor</b><button class="tab" data-r="0">Jeopardy</button><button class="tab" data-r="1">Double Jeopardy</button><button class="tab" data-r="2">Krillion</button><span id="count"></span><span id="saved" role="status"></span></div>
   <div id="hint">Double-click a clue's dollar bar to turn its Daily Double on or off. <b id="dds"></b></div>
   <div id="cols"></div>
+  <div id="kr" hidden></div>
 </div>
 <script type="module">
 import { $, el, store } from './shared.js';
 const VALUES = [[200, 400, 600, 800, 1000], [400, 800, 1200, 1600, 2000]];
+const TIERS = ['Plankton, $600', 'Schooler, $1,200', 'Rare, $1,800', 'Deep Cut, $2,400', 'One in a Krillion, $3,000'];
 const pin = store('evan-jeopardy-pin');
 let content, rev, round = 0, timer, dirty = false, saving = false, blocked = false;
 
@@ -97,6 +104,9 @@ addEventListener('beforeunload', (e) => { if (dirty || saving) e.preventDefault(
 function count() {
   const todo = content.rounds.map((r) => r.categories.flatMap((c) => c.clues).filter(isTodo).length);
   $('#count').textContent = todo[0] + todo[1] ? `${todo[0] + todo[1]} of 50 clues still to write (${todo[0]} in Jeopardy, ${todo[1]} in Double)` : 'All 50 clues are written';
+  const kr = content.krillion.filter((q) => !krTodo(q)).length;
+  $('#count').textContent += `. Krillion: ${kr} of 5 questions ready`;
+  if (round === 2) return;
   const n = content.rounds[round].categories.flatMap((c) => c.clues).filter((q) => q.dd).length, usual = round + 1;
   $('#dds').textContent = n ? `${n} chosen in this round${n === usual ? '.' : ` (standard is ${usual}).`}` : `None chosen in this round, so ${usual} will be placed at random.`;
 }
@@ -104,9 +114,37 @@ function count() {
 function render() {
   document.querySelectorAll('.tab').forEach((t) => t.setAttribute('aria-pressed', String(+t.dataset.r === round)));
   count();
+  $('#cols').hidden = $('#hint').hidden = round === 2;
+  $('#kr').hidden = round !== 2;
+  if (round === 2) return $('#kr').replaceChildren(el('div', {}, 'List the answers you expect and how rare each one is. You can still accept an unlisted answer during the game. Questions left blank are skipped. Press Enter in an answer to add the next one.'), ...content.krillion.map(krCard));
   $('#cols').replaceChildren(...content.rounds[round].categories.map((cat, c) => el('div', { class: 'col' },
     el('input', { class: 'cat', value: cat.name, maxLength: 80, placeholder: 'Category', 'aria-label': `Category ${c + 1}`, oninput: (e) => { cat.name = e.target.value; changed(); } }),
     ...cat.clues.map((q, i) => card(q, i)))));
+}
+
+const krTodo = (q) => !q.text.trim() || !q.answers.some((a) => a.text.trim());
+function krCard(q, i) {
+  const box = el('div', { class: 'card' }), rows = el('div', { style: 'display:grid;gap:8px' });
+  const mark = () => { box.classList.toggle('todo', krTodo(q)); $('.state', box).textContent = !q.text.trim() ? 'To write' : krTodo(q) ? 'No answers listed' : `${q.answers.filter((a) => a.text.trim()).length} answers`; };
+  const edit = (fn) => (e) => { fn(e.target.value); changed(); mark(); };
+  const add = () => {
+    if (q.answers.length >= 200) return;
+    q.answers.push({ text: '', tier: q.answers.at(-1)?.tier ?? 0, alts: '' }); changed(); draw(); rows.lastElementChild.firstElementChild.focus();
+  };
+  const draw = () => {
+    rows.replaceChildren(...(q.answers.length ? [el('div', { class: 'ans head' }, el('span', {}, 'Answer'), el('span', {}, 'Other spellings, separated by commas (optional)'), el('span', {}, 'Tier'))] : []),
+      ...q.answers.map((a, n) => el('div', { class: 'ans' },
+        el('input', { value: a.text, maxLength: 80, 'aria-label': `Answer ${n + 1}`, oninput: edit((v) => { a.text = v; }), onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } } }),
+        el('input', { value: a.alts, maxLength: 300, 'aria-label': `Other spellings of answer ${n + 1}`, oninput: edit((v) => { a.alts = v; }) }),
+        el('select', { 'aria-label': `Tier of answer ${n + 1}`, onchange: edit((v) => { a.tier = Number(v); }) }, TIERS.map((t, k) => el('option', { value: k, selected: k === a.tier }, t))),
+        el('button', { type: 'button', 'aria-label': `Remove answer ${n + 1}`, onclick: () => { q.answers.splice(n, 1); changed(); draw(); } }, 'Remove'))));
+    mark();
+  };
+  box.append(el('header', {}, el('b', {}, `Question ${i + 1}`), el('span', { class: 'state' })),
+    el('label', {}, 'Question', el('textarea', { value: q.text, maxLength: 300, oninput: edit((v) => { q.text = v; }) })),
+    rows, el('div', {}, el('button', { type: 'button', onclick: add }, 'Add answer')));
+  draw();
+  return box;
 }
 
 function card(q, i) {

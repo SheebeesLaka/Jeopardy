@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { apply, newState, restore, maxWager, penaltyLeft } from '../lib/game.js';
-import { boardView, playerView } from '../lib/views.js';
+import { boardView, hostView, playerView } from '../lib/views.js';
 import { sampleContent, normalize } from '../lib/content.js';
 
 const content = sampleContent();
@@ -216,4 +216,92 @@ test('answers, tokens and daily doubles never leak early', () => {
   g.do('right'); seen(true);
   g.do('close').do('select', { cat: 0, row: 1 }); seen(false);
   assert.equal(boardView(g.s, content, g.now).clue.text, null);
+});
+
+// ---------- Krillion ----------
+const krContent = normalize({ ...content, krillion: [
+  { text: 'Name a place Evan has lived', answers: [{ text: 'Rochester', tier: 0, alts: 'ROC, Rochester NY' }, { text: 'Ocean City', tier: 4 }] },
+  {}, // blank questions are skipped
+  { text: 'Second question', answers: [] },
+] });
+function krillion() {
+  const g = { s: game().s, now: 1000, online: undefined, do(type, a = {}) { g.s = apply(g.s, { type, ...a }, { now: g.now, rng, content: krContent, online: g.online }); return g; },
+    send: (type, playerId, text, openId = g.s.kr.openId) => g.do(type, { playerId, text, openId }), score: (id) => g.s.teams.find((t) => t.id === id).score };
+  g.s.round = 1; g.s.phase = 'roundEnd';
+  return g;
+}
+const asking = () => krillion().do('krStart').do('krNext').do('krOpen');
+
+test('krillion: only after round 2 with questions, and blank ones are skipped', () => {
+  const g = krillion();
+  assert.throws(() => apply(g.s, { type: 'krStart' }, { now: 0, rng, content }), /no questions/);
+  g.do('krStart').do('krNext').do('krNext');
+  assert.equal(boardView(g.s, krContent, 0).kr.text, 'Second question');
+  assert.equal(g.do('krNext').s.phase, 'final');
+});
+
+test('krillion: first to join answers, once, and the last lock-in ends the question', () => {
+  const g = asking();
+  assert.throws(() => g.send('krSubmit', 'a2', 'x'), /Another phone/);
+  assert.throws(() => g.send('krSubmit', 'a1', '  '), /Type an answer/);
+  g.send('krSubmit', 'a1', 'rochestr');
+  assert.throws(() => g.send('krSubmit', 'a1', 'other'), /locked/);
+  assert.equal(g.s.phase, 'krAnswer');
+  g.send('krSubmit', 'b1', 'Ocean City');
+  assert.equal(g.s.phase, 'krJudge');
+});
+
+test('krillion: someone moved onto a team queues behind the people already on it', () => {
+  const g = krillion().do('movePlayer', { playerId: 'a1', teamId: 't2' }).do('krStart').do('krNext');
+  assert.deepEqual(g.s.kr.captains, { t1: 'a2', t2: 'b1' });
+});
+
+test('krillion: seat passes to a connected teammate with the draft, and stays there', () => {
+  const g = asking().send('krDraft', 'a1', 'Roch');
+  g.online = new Set(['a2', 'b1']);
+  g.do('krSeats');
+  assert.equal(playerView(g.s, krContent, 0, 'a2').kr.draft, 'Roch');
+  g.online = new Set(['a1', 'a2', 'b1']);
+  assert.equal(g.do('krSeats').s.kr.captains.t1, 'a2');
+  g.do('removePlayer', { playerId: 'a2' });
+  assert.equal(g.s.kr.captains.t1, 'a1');
+});
+
+test('krillion: time running out counts typed text; blanks score nothing', () => {
+  const g = asking().send('krDraft', 'a1', 'Roch').do('krTime');
+  assert.equal(g.s.kr.entries.t1.text, 'Roch');
+  assert.throws(() => g.do('krReveal'), /Judge every/);
+  g.do('krRule', { teamId: 't1', answer: 1 }).do('krRule', { teamId: 't1', tier: null }).do('krRule', { teamId: 't1', answer: 0 });
+  g.do('krReveal');
+  assert.deepEqual([g.score('t1'), g.score('t2')], [600, 0]);
+  assert.deepEqual(g.s.kr.reveal.order, ['t2', 't1']);
+});
+
+test('krillion: tied answers both score, and undoing the reveal takes the points back', () => {
+  const g = asking().send('krSubmit', 'a1', 'ocean city').send('krSubmit', 'b1', 'Ocean City');
+  g.do('krRule', { teamId: 't1', answer: 1 }).do('krRule', { teamId: 't2', tier: 4 });
+  const before = g.s;
+  g.do('krReveal');
+  assert.deepEqual([g.score('t1'), g.score('t2')], [3000, 3000]);
+  const back = restore(g.s, before, g.now, g.now + 50);
+  assert.equal(back.phase, 'krJudge');
+  assert.ok(back.teams.every((t) => t.score === 0));
+});
+
+test('krillion: undoing a score edit keeps answers typed since', () => {
+  const g = asking(), before = g.s;
+  g.do('setScore', { teamId: 't1', score: 5 }).send('krSubmit', 'a1', 'Rochester');
+  const back = restore(g.s, before, 1000, 9000);
+  assert.equal(back.kr.locked.t1, 'Rochester');
+  assert.equal(back.kr.deadline, g.s.kr.deadline);
+  assert.equal(back.teams[0].score, 0);
+});
+
+test('krillion: suggestions reach only the host, and answers stay private until the reveal', () => {
+  const g = asking().send('krSubmit', 'a1', 'Rochestr').send('krSubmit', 'b1', 'the ocean city');
+  const host = hostView(g.s, krContent, 0, { pings: new Map(), canUndo: false, boards: 1 }).kr.entries;
+  assert.equal(host[0].suggestions[0].text, 'Rochester');
+  assert.equal(host[0].suggestions[0].exact, false);
+  assert.equal(host[1].suggestions[0].exact, true);
+  for (const v of [boardView(g.s, krContent, 0), playerView(g.s, krContent, 0, 'b2')]) assert.ok(!/roche|ocean/i.test(JSON.stringify(v.kr)));
 });

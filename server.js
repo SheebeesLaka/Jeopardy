@@ -49,7 +49,7 @@ function readJson(file) {
 
 const savedContent = readJson(CONTENT_FILE);
 let content = savedContent ? normalize(savedContent) : sampleContent();
-let contentRev = 1;
+let contentRev = Date.now(); // never repeats, so an editor left open across a restart cannot save old clues over new ones
 if (!savedContent) writeJson(CONTENT_FILE, content);
 
 const saved = readJson(STATE_FILE);
@@ -203,16 +203,39 @@ function broadcast(only) {
   for (const c of clients) if (c.role && (!only || c.role === only)) send(c, { t: 'state', now, view: viewFor(c, now) });
 }
 
+// Phones that dropped off within the last few seconds still count, so a quick refresh does not cost anyone their seat.
+const droppedAt = new Map();
+function online(now) {
+  const ids = new Set([...clients].filter((c) => c.role === 'player' && c.playerId).map((c) => c.playerId));
+  for (const [id, at] of droppedAt) if (now - at < 5000) ids.add(id);
+  return ids;
+}
+
+// Ends Krillion answering on time. The short extra wait lets the last keystrokes arrive.
+let krTimer = null;
+function armKrTimer() {
+  clearTimeout(krTimer);
+  if (state.phase !== 'krAnswer') return;
+  const { openId, deadline } = state.kr;
+  krTimer = setTimeout(() => {
+    if (state.phase === 'krAnswer' && state.kr.openId === openId) act({ type: 'krTime', openId });
+  }, Math.max(0, deadline - Date.now()) + 400);
+}
+
 function act(action) {
   const now = Date.now();
   if (action.type === 'newGame') { toStartMenu(); broadcast(); save(); return; }
-  const next = apply(state, action, { now, rng: Math.random, content });
+  const next = apply(state, action, { now, rng: Math.random, content, online: online(now) });
+  if (action.type === 'krDraft') { state = next; return; } // one per keystroke, and nobody else sees it
+  if (action.type === 'krSeats' && JSON.stringify(next) === JSON.stringify(state)) return;
   if (UNDOABLE.includes(action.type)) {
     const { players, ...rest } = state; // players are never rewound
     history.push({ at: now, state: rest });
     history = history.slice(-40);
   }
+  if (state.phase === 'krAnswer' && next.phase === 'krJudge') history = []; // submitted answers are final, so Undo stops here
   state = next;
+  armKrTimer();
   broadcast(); // phones first, disk second
   save();
 }
@@ -221,6 +244,7 @@ function undo() {
   const last = history.pop();
   if (!last) throw new RuleError('Nothing to undo.');
   state = restore(state, last.state, last.at, Date.now());
+  armKrTimer();
   broadcast();
   save();
 }
@@ -246,6 +270,9 @@ function onMessage(c, m) {
   if (c.role === 'player' && m.t === 'buzz') {
     // A buzz that lost the race is normal, so it gets no error message.
     try { act({ type: 'buzz', playerId: c.playerId, openId: m.openId }); } catch (e) { if (!(e instanceof RuleError)) throw e; }
+  } else if (c.role === 'player' && (m.t === 'krDraft' || m.t === 'krSubmit')) {
+    // Too late, or the seat just moved: the phone already shows what happened.
+    try { act({ type: m.t, playerId: c.playerId, openId: m.openId, text: m.text }); } catch (e) { if (!(e instanceof RuleError)) throw e; }
   } else if (c.role === 'player' && m.t === 'join') {
     act({ type: 'join', playerId: c.playerId, token: c.token, name: m.name, teamId: m.teamId });
   } else if (c.role === 'host' && m.t === 'undo') undo();
@@ -269,17 +296,18 @@ wss.on('connection', (ws, req) => {
   });
   ws.on('pong', () => { c.missed = 0; c.ping = Date.now() - c.sentAt; });
   ws.on('error', () => {});
-  ws.on('close', () => { clients.delete(c); broadcast('host'); });
+  ws.on('close', () => { clients.delete(c); if (c.playerId && !c.silent) droppedAt.set(c.playerId, Date.now()); broadcast('host'); });
 });
 
 setInterval(() => {
   for (const c of clients) {
-    if (c.missed >= 3) { c.ws.terminate(); continue; }
+    if (c.missed >= 3) { c.silent = true; c.ws.terminate(); continue; }
     c.missed++;
     c.sentAt = Date.now();
     if (c.ws.readyState === 1) c.ws.ping();
     send(c, { t: 'beat', now: Date.now() });
   }
+  if (['krRead', 'krAnswer'].includes(state.phase)) act({ type: 'krSeats' }); // moves the answer box off phones that left
   broadcast('host'); // refreshes connection delays
 }, 2000);
 
