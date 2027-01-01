@@ -61,6 +61,7 @@ body.pre { cursor: auto; }
 .join small { font: 700 32px system-ui; display: block; margin-top: 8px; text-shadow: none; }
 #standings { place-content: center; justify-items: center; gap: 26px; text-align: center; }
 #standings h1 { font-size: 130px; font-weight: 400; color: var(--gold); text-transform: uppercase; text-shadow: 8px 8px 0 #000; }
+#standings h2 { font-size: 64px; font-weight: 400; text-transform: uppercase; text-shadow: 5px 5px 0 #000; margin-top: 26px; }
 #standings div { font-size: 74px; line-height: 1.15; text-shadow: 5px 5px 0 #000; display: flex; justify-content: space-between; gap: 90px; width: 1100px; }
 #standings div span:first-child { font-family: Hand, cursive; }
 

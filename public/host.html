@@ -98,7 +98,7 @@ pin.get() ? start() : ($('#login').hidden = false);
 
 $('#undo').onclick = () => net.send({ t: 'undo' });
 $('#endRound').onclick = () => confirm('End this round now? Unplayed clues will be skipped.') && act('endRound');
-$('#goKr').onclick = () => (view.phase === 'lobby' || confirm('Jump to the Krillion now? The rest of the board will be skipped. Undo brings you back.')) && act('krStart');
+$('#goKr').onclick = () => (!['intro', 'board'].includes(view.phase) && !(view.phase === 'roundEnd' && !view.round) || confirm('Jump to the Krillion now? The rest of the board will be skipped. Undo brings you back.')) && act('krStart');
 $('#newGame').onclick = () => confirm('Start a new game? Scores go back to zero. Players and teams stay. This cannot be undone.') && act('newGame');
 $('#edit').onclick = () => open('/editor', '_blank');
 $('#addTeam').onclick = () => act('addTeam');
@@ -116,7 +116,7 @@ function render() {
   status();
   $('#undo').disabled = !view.canUndo || view.phase === 'lobby';
   $('#endRound').disabled = !['intro', 'board'].includes(view.phase);
-  $('#goKr').disabled = !['lobby', 'intro', 'board', 'roundEnd'].includes(view.phase);
+  $('#goKr').disabled = !(['lobby', 'intro', 'board', 'roundEnd'].includes(view.phase) || (view.phase === 'final' && !view.krPlayed));
   $('#newGame').disabled = view.phase === 'lobby';
   $('#gridBox').hidden = !!view.kr;
   renderStage(); renderGrid(); renderTeams(); tick();
@@ -168,10 +168,10 @@ function renderStage() {
   } else if (view.phase === 'board') out.push(el('div', { class: 'q' }, `${controlName} picks. Click the clue they call below.`));
   else if (view.phase === 'roundEnd' && view.round) out.push(
     el('div', { class: 'q' }, 'That is the end of round 2.'),
-    !view.krCount && el('div', {}, 'The Krillion has no questions yet. Add some in the editor to play it.'),
-    el('div', { class: 'row' }, view.krCount > 0 && big('Start the Krillion', `${view.krCount} question${view.krCount === 1 ? '' : 's'}`, 'main', () => act('krStart')),
-      big(view.krCount ? 'Skip to final scores' : 'Show final scores', '', view.krCount ? '' : 'main', () => act('nextRound'))));
-  else if (view.phase === 'roundEnd') out.push(el('div', { class: 'q' }, 'That is the end of the round.'), el('div', { class: 'row' }, big('Start Double Jeopardy', 'Last place picks first', 'main', () => act('nextRound'))));
+    !view.krCount && el('div', { class: 'bad' }, 'No Krillion questions are written yet, so it will use one sample question. Add yours with Edit clues first.'),
+    el('div', { class: 'row' }, big('Start the Krillion', `Space, ${view.krCount ? `${view.krCount} question${view.krCount === 1 ? '' : 's'}` : 'sample question'}`, 'main', () => act('nextRound'))),
+    el('div', {}, el('button', { onclick: () => confirm('Skip the Krillion and show the final scores?') && act('krSkip') }, 'Skip the Krillion')));
+  else if (view.phase === 'roundEnd') out.push(el('div', { class: 'q' }, 'That is the end of the round.'), el('div', { class: 'row' }, big('Start Double Jeopardy', 'Space. Last place picks first', 'main', () => act('nextRound'))));
   else out.push(el('div', { class: 'q' }, 'Game over. Final scores are on the TV.'));
   $('#stage').replaceChildren(...out.filter(Boolean));
 }
@@ -253,6 +253,7 @@ document.addEventListener('keydown', (e) => {
   if (k === ' ') {
     e.preventDefault(); // otherwise Space would also press whichever button was clicked last
     if (p === 'reading') act('open'); else if (p === 'revealed') act('close'); else if (p === 'intro') act('revealCategory');
+    else if (p === 'roundEnd') act('nextRound');
     else if (p === 'krIntro') act('krNext'); else if (p === 'krRead') act('krOpen');
     else if (p === 'krJudge' && view.kr.entries.every((x) => x.ruling)) act('krReveal'); else if (p === 'krReveal' && krDone()) act('krNext');
   } else if (k === 'r' && p === 'answering') ruling('right');
