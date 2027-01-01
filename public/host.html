@@ -58,7 +58,7 @@ h2 { font-size: 16px; margin-bottom: 10px; }
 </form>
 <div id="app" hidden>
   <div id="top"><b id="phase"></b><span id="status"></span>
-    <button id="undo">Undo (U)</button><button id="endRound">End round</button><button id="newGame">New game</button><button id="edit">Edit clues</button></div>
+    <button id="undo">Undo (U)</button><button id="endRound">End round</button><button id="goKr">View Krillion</button><button id="newGame">New game</button><button id="edit">Edit clues</button></div>
   <div style="display:grid;gap:14px">
     <section id="stage"></section>
     <section id="gridBox"><div id="grid"></div></section>
@@ -98,6 +98,7 @@ pin.get() ? start() : ($('#login').hidden = false);
 
 $('#undo').onclick = () => net.send({ t: 'undo' });
 $('#endRound').onclick = () => confirm('End this round now? Unplayed clues will be skipped.') && act('endRound');
+$('#goKr').onclick = () => (view.phase === 'lobby' || confirm('Jump to the Krillion now? The rest of the board will be skipped. Undo brings you back.')) && act('krStart');
 $('#newGame').onclick = () => confirm('Start a new game? Scores go back to zero. Players and teams stay. This cannot be undone.') && act('newGame');
 $('#edit').onclick = () => open('/editor', '_blank');
 $('#addTeam').onclick = () => act('addTeam');
@@ -115,6 +116,7 @@ function render() {
   status();
   $('#undo').disabled = !view.canUndo || view.phase === 'lobby';
   $('#endRound').disabled = !['intro', 'board'].includes(view.phase);
+  $('#goKr').disabled = !['lobby', 'intro', 'board', 'roundEnd'].includes(view.phase);
   $('#newGame').disabled = view.phase === 'lobby';
   $('#gridBox').hidden = !!view.kr;
   renderStage(); renderGrid(); renderTeams(); tick();

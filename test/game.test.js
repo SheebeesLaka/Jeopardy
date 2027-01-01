@@ -232,7 +232,7 @@ function krillion() {
 }
 const asking = () => krillion().do('krStart').do('krNext').do('krOpen');
 
-test('krillion: only after round 2 with questions, and blank ones are skipped', () => {
+test('krillion: needs questions after round 2, and blank ones are skipped', () => {
   const g = krillion();
   assert.throws(() => apply(g.s, { type: 'krStart' }, { now: 0, rng, content }), /no questions/);
   g.do('krStart').do('krNext').do('krNext');
@@ -304,4 +304,16 @@ test('krillion: suggestions reach only the host, and answers stay private until 
   assert.equal(host[0].suggestions[0].exact, false);
   assert.equal(host[1].suggestions[0].exact, true);
   for (const v of [boardView(g.s, krContent, 0), playerView(g.s, krContent, 0, 'b2')]) assert.ok(!/roche|ocean/i.test(JSON.stringify(v.kr)));
+});
+
+test('krillion: opens from the start menu, with a sample if nothing is written', () => {
+  const run = (s, type, c) => apply(s, { type }, { now: 0, rng, content: c });
+  const lobby = newState();
+  let s = run(run(lobby, 'krStart', content), 'krNext', content);
+  assert.match(boardView(s, content, 0).kr.text, /^\[Sample\]/);
+  assert.equal(restore(s, lobby, 0, 0).phase, 'lobby');
+  s = run(run(lobby, 'krStart', krContent), 'krNext', krContent);
+  assert.match(boardView(s, krContent, 0).kr.text, /Evan has lived/);
+  assert.throws(() => run({ ...game().s, phase: 'board' }, 'krStart', content), /no questions/);
+  assert.throws(() => run(opened().s, 'krStart', krContent), /current clue/);
 });
