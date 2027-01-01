@@ -373,27 +373,5 @@
     }
    ]
   }
- ],
- "krillion": [
-  {
-   "text": "Name a musical artist Evan listened to this year",
-   "answers": []
-  },
-  {
-   "text": "Name a place Evan has been (",
-   "answers": []
-  },
-  {
-   "text": "Name a movie Evan watched this year",
-   "answers": []
-  },
-  {
-   "text": "",
-   "answers": []
-  },
-  {
-   "text": "",
-   "answers": []
-  }
  ]
 }
