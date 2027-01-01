@@ -1180,8 +1180,239 @@
   ]
  },
  {
-  "text": "",
-  "answers": []
+  "text": "Name a movie or show Evan watched this year",
+  "answers": [
+   {
+    "text": "Spirited Away",
+    "tier": 0,
+    "alts": ""
+   },
+   {
+    "text": "Better Call Saul",
+    "tier": 0,
+    "alts": ""
+   },
+   {
+    "text": "The Amazing Spider-Man",
+    "tier": 0,
+    "alts": "Amazing Spiderman"
+   },
+   {
+    "text": "Barbie",
+    "tier": 0,
+    "alts": "The Barbie Movie"
+   },
+   {
+    "text": "The Queen's Gambit",
+    "tier": 0,
+    "alts": ""
+   },
+   {
+    "text": "The Odyssey",
+    "tier": 0,
+    "alts": ""
+   },
+   {
+    "text": "Project Hail Mary",
+    "tier": 0,
+    "alts": "Hail Mary"
+   },
+   {
+    "text": "Monty Python and the Holy Grail",
+    "tier": 0,
+    "alts": "Monty Python, The Holy Grail"
+   },
+   {
+    "text": "Obsession",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "Avatar: The Last Airbender",
+    "tier": 1,
+    "alts": "The Last Airbender, ATLA"
+   },
+   {
+    "text": "Spider-Man: Brand New Day",
+    "tier": 1,
+    "alts": "Spiderman Brand New Day, Brand New Day"
+   },
+   {
+    "text": "The Nice Guys",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "Brooklyn Nine-Nine",
+    "tier": 1,
+    "alts": "Brooklyn 99, B99"
+   },
+   {
+    "text": "Severance",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "Call Me by Your Name",
+    "tier": 1,
+    "alts": "CMBYN"
+   },
+   {
+    "text": "Invincible",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "Arrested Development",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "Coraline",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "The Super Mario Bros. Movie",
+    "tier": 1,
+    "alts": "Super Mario Bros, Mario Movie, The Mario Movie"
+   },
+   {
+    "text": "Encanto",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "Hercules",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Backrooms",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "The Good Place",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Palm Springs",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Michael",
+    "tier": 2,
+    "alts": "The Michael Jackson Movie, Michael Jackson"
+   },
+   {
+    "text": "Bee Movie",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Kiki's Delivery Service",
+    "tier": 2,
+    "alts": "Kiki"
+   },
+   {
+    "text": "Pluribus",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Beef",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Alvin and the Chipmunks",
+    "tier": 2,
+    "alts": "Alvin and the Chipmunks 1"
+   },
+   {
+    "text": "High School Musical",
+    "tier": 2,
+    "alts": "HSM, High School Musical 1"
+   },
+   {
+    "text": "Shaolin Soccer",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "The Super Mario Galaxy Movie",
+    "tier": 3,
+    "alts": "Mario Galaxy, Super Mario Galaxy"
+   },
+   {
+    "text": "High School Musical 3: Senior Year",
+    "tier": 3,
+    "alts": "High School Musical 3, HSM 3, HSM3, Senior Year"
+   },
+   {
+    "text": "High School Musical 2",
+    "tier": 3,
+    "alts": "HSM 2, HSM2"
+   },
+   {
+    "text": "Alvin and the Chipmunks: The Squeakquel",
+    "tier": 3,
+    "alts": "The Squeakquel, Alvin and the Chipmunks 2"
+   },
+   {
+    "text": "Final Fantasy VII: Advent Children",
+    "tier": 3,
+    "alts": "Advent Children, Final Fantasy 7, Final Fantasy 7 Advent Children"
+   },
+   {
+    "text": "Five Nights at Freddy's 2",
+    "tier": 3,
+    "alts": "FNAF 2, FNAF2, Five Nights at Freddy's Two"
+   },
+   {
+    "text": "A Man on the Inside",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Solar Opposites",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Iron Lung",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Friends from College",
+    "tier": 4,
+    "alts": ""
+   },
+   {
+    "text": "Pizza Movie",
+    "tier": 4,
+    "alts": ""
+   },
+   {
+    "text": "Roommates",
+    "tier": 4,
+    "alts": ""
+   },
+   {
+    "text": "The Young Karl Marx",
+    "tier": 4,
+    "alts": "Young Marx"
+   },
+   {
+    "text": "Carol & the End of the World",
+    "tier": 4,
+    "alts": ""
+   }
+  ]
  },
  {
   "text": "",
