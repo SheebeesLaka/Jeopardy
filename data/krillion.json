@@ -1463,6 +1463,21 @@
     "alts": "Tomb Raider 2013"
    },
    {
+    "text": "Super Smash Bros. Ultimate",
+    "tier": 0,
+    "alts": "Smash Bros, Super Smash Bros, Smash, Smash Ultimate, SSBU"
+   },
+   {
+    "text": "Animal Crossing: New Horizons",
+    "tier": 0,
+    "alts": "Animal Crossing, ACNH"
+   },
+   {
+    "text": "Super Mario Odyssey",
+    "tier": 0,
+    "alts": "Mario Odyssey"
+   },
+   {
     "text": "Final Fantasy VII Remake Intergrade",
     "tier": 1,
     "alts": "Final Fantasy VII Remake, Final Fantasy 7 Remake, Final Fantasy VII, Final Fantasy 7, FF7, FFVII, FF7 Remake"
@@ -1521,6 +1536,21 @@
     "text": "Plants vs. Zombies Garden Warfare",
     "tier": 1,
     "alts": "Plants vs Zombies, PVZ, Garden Warfare, PVZ Garden Warfare, Plants vs Zombies Garden Warfare 2, Garden Warfare 2"
+   },
+   {
+    "text": "Street Fighter 6",
+    "tier": 1,
+    "alts": "Street Fighter, SF6"
+   },
+   {
+    "text": "Splatoon 3",
+    "tier": 1,
+    "alts": "Splatoon"
+   },
+   {
+    "text": "Tomodachi Life",
+    "tier": 1,
+    "alts": "Tomodachi, Tomodachi Life Living the Dream"
    },
    {
     "text": "Dying Light 2: Reloaded Edition",
@@ -1583,6 +1613,26 @@
     "alts": ""
    },
    {
+    "text": "Mario Tennis",
+    "tier": 2,
+    "alts": "Mario Tennis Aces, Mario Tennis Fever"
+   },
+   {
+    "text": "Just Dance 4",
+    "tier": 2,
+    "alts": "Just Dance"
+   },
+   {
+    "text": "Ultimate Chicken Horse",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "South Park: The Fractured but Whole",
+    "tier": 2,
+    "alts": "South Park, Fractured but Whole, South Park Fractured but Whole"
+   },
+   {
     "text": "Yakuza 6: The Song of Life",
     "tier": 3,
     "alts": "Yakuza 6, Yakuza"
@@ -1623,6 +1673,21 @@
     "alts": ""
    },
    {
+    "text": "Mario Strikers",
+    "tier": 3,
+    "alts": "Super Mario Strikers, Mario Strikers Charged, Mario Strikers Battle League"
+   },
+   {
+    "text": "Splatoon Raiders",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "The Escapists 2",
+    "tier": 3,
+    "alts": "The Escapists"
+   },
+   {
     "text": "Chants of Sennaar",
     "tier": 4,
     "alts": ""
@@ -1641,6 +1706,11 @@
     "text": "Final Fantasy VII Ever Crisis",
     "tier": 4,
     "alts": "Ever Crisis, Final Fantasy 7 Ever Crisis, FF7 Ever Crisis"
+   },
+   {
+    "text": "Toy Story 3",
+    "tier": 4,
+    "alts": "Toy Story"
    }
   ]
  },
