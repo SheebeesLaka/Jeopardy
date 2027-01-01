@@ -11,7 +11,7 @@
 #top b { font: 24px Anton, sans-serif; text-transform: uppercase; margin-right: 8px; }
 .tab[aria-pressed=true] { background: var(--blue); border-color: #fff; }
 #saved { margin-left: auto; }
-#cols { display: grid; grid-template-columns: repeat(5, minmax(270px, 1fr)); gap: 12px; padding: 16px; overflow-x: auto; }
+#cols { display: grid; grid-template-columns: repeat(var(--cats, 5), minmax(270px, 1fr)); gap: 12px; padding: 16px; overflow-x: auto; }
 .col { display: grid; gap: 12px; align-content: start; }
 .cat { width: 100%; font: 21px Anton, sans-serif; text-transform: uppercase; text-align: center; background: var(--blue); color: #fff; padding: 12px 6px; }
 .card { background: #171a2e; border: 2px solid #2d3357; border-radius: 8px; padding: 10px; display: grid; gap: 8px; }
@@ -106,7 +106,8 @@ addEventListener('beforeunload', (e) => { if (dirty || saving) e.preventDefault(
 
 function count() {
   const todo = content.rounds.map((r) => r.categories.flatMap((c) => c.clues).filter(isTodo).length);
-  $('#count').textContent = todo[0] + todo[1] ? `${todo[0] + todo[1]} of 50 clues still to write (${todo[0]} in Jeopardy, ${todo[1]} in Double)` : 'All 50 clues are written';
+  const all = content.rounds.reduce((n, r) => n + r.categories.length * 5, 0);
+  $('#count').textContent = todo[0] + todo[1] ? `${todo[0] + todo[1]} of ${all} clues still to write (${todo[0]} in Jeopardy, ${todo[1]} in Double)` : `All ${all} clues are written`;
   const kr = content.krillion.filter((q) => !krTodo(q)).length;
   $('#count').textContent += `. Krillion: ${kr} of ${content.krillion.length} questions ready`;
   if (round === 2) return;
@@ -120,6 +121,7 @@ function render() {
   $('#cols').hidden = $('#hint').hidden = round === 2;
   $('#kr').hidden = round !== 2;
   if (round === 2) return $('#kr').replaceChildren(el('div', {}, 'List the answers you expect and how rare each one is. Put one answer per line in the list for its tier. You can paste a whole list at once. For other accepted spellings, add them after a bar, like: P!nk | Pink. You can still accept an unlisted answer during the game. Questions left blank are skipped.'), ...content.krillion.map(krCard));
+  $('#cols').style.setProperty('--cats', content.rounds[round].categories.length);
   $('#cols').replaceChildren(...content.rounds[round].categories.map((cat, c) => el('div', { class: 'col' },
     el('input', { class: 'cat', value: cat.name, maxLength: 80, placeholder: 'Category', 'aria-label': `Category ${c + 1}`, oninput: (e) => { cat.name = e.target.value; changed(); } }),
     ...cat.clues.map((q, i) => card(q, i)))));

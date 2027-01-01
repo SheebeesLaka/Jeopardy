@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { apply, newState, restore, maxWager, penaltyLeft } from '../lib/game.js';
 import { boardView, hostView, playerView } from '../lib/views.js';
-import { mergeKrillion, sampleContent, normalize } from '../lib/content.js';
+import { CATS, mergeKrillion, sampleContent, normalize } from '../lib/content.js';
 
 const content = sampleContent();
 let seed = 1;
@@ -176,7 +176,7 @@ test('daily doubles: right count, separate categories, never top row', () => {
 test('full game: both rounds finish, last place starts round 2', () => {
   const g = game();
   const playRound = () => {
-    for (let cat = 0; cat < 5; cat++) for (let row = 0; row < 5; row++) {
+    for (let cat = 0; cat < CATS[g.s.round]; cat++) for (let row = 0; row < 5; row++) {
       g.do('select', { cat, row });
       if (g.s.phase === 'wager') g.do('wager', { amount: 5 }).do('open').do('right');
       else g.do('open').buzz('b1').do('right');
@@ -188,7 +188,7 @@ test('full game: both rounds finish, last place starts round 2', () => {
   assert.equal(g.score('t2'), 15000);
   g.do('nextRound');
   assert.equal(g.s.control, 't1');
-  for (let i = 0; i < 6; i++) g.do('revealCategory');
+  for (let i = 0; i <= CATS[1]; i++) g.do('revealCategory');
   playRound();
   g.do('nextRound');
   assert.equal(g.s.phase, 'krIntro', 'the Krillion follows round 2');
@@ -327,7 +327,7 @@ test('krillion: long lists are kept whole, and questions saved by an older versi
   const out = mergeKrillion(file, [{ text: 'Shipped', answers: [] }, {}, { text: 'Mine', answers: [{ text: 'a', tier: 1 }] }]);
   assert.deepEqual(out.map((q) => q.text), ['Shipped', 'Mine', '']);
   const full = ['a', 'b', 'c'].map((text) => ({ text, answers: [] }));
-  assert.deepEqual(mergeKrillion([...full, {}, {}], [{ text: 'd' }]).map((q) => q.text), ['a', 'b', 'c', 'd'], 'empty extras go, written ones stay');
+  assert.deepEqual(mergeKrillion([...full, {}, {}], [{ text: 'draft' }, { text: 'd', answers: [{ text: 'x' }] }]).map((q) => q.text), ['a', 'b', 'c', 'd'], 'extras stay only with answers');
   assert.equal(out[0].answers.length, 1500);
   assert.equal(out[1].answers[0].tier, 1);
 });
