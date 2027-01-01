@@ -18,7 +18,7 @@ Open `/editor` and enter the PIN. Changes save by themselves. Clues live in `dat
 Double-click the dollar bar at the top of a clue (or any empty part of its card) to make it a Daily Double, and again to undo that. The standard is 1 in Jeopardy and 2 in Double Jeopardy. If a round has none chosen, the game places the standard number at random.
 
 ## The Krillion
-Write up to 5 questions in the editor's Krillion tab, with the answers you expect and a tier for each. Blank questions are skipped. It follows the round 2 standings, in place of Final Jeopardy: press Space or Start the Krillion. To see it sooner, press View Krillion at the top of the host screen; with no questions written, it uses a sample one. Press New game afterwards to clear the scores and return to the start menu.
+Write up to 5 questions in the editor's Krillion tab, with the answers you expect listed by tier, one per line. Other accepted spellings go after a bar: `P!nk | Pink`. They are saved in `data/krillion.json`. Blank questions are skipped. It follows the round 2 standings, in place of Final Jeopardy: press Space or Start the Krillion. To see it sooner, press View Krillion at the top of the host screen; with no questions written, it uses a sample one. Press New game afterwards to clear the scores and return to the start menu.
 
 Read the question, then start the 60 seconds. One phone types for each team: whoever joined that team first, or a teammate if that phone drops off. When time runs out, whatever is typed counts. You then judge each answer (accept a listed match, choose a tier, or reject it) and press Reveal. Nothing shows as wrong before that. Points are added to the Jeopardy scores.
 

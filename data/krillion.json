@@ -1,0 +1,1198 @@
+[
+ {
+  "text": "Name a musical artist Evan listened to this semester",
+  "answers": [
+   {
+    "text": "Florence + The Machine",
+    "tier": 0,
+    "alts": "Florence and the Machine, Florence"
+   },
+   {
+    "text": "Masayoshi Soken",
+    "tier": 0,
+    "alts": "Soken"
+   },
+   {
+    "text": "Nobuo Uematsu",
+    "tier": 0,
+    "alts": "Uematsu"
+   },
+   {
+    "text": "Laufey",
+    "tier": 0,
+    "alts": ""
+   },
+   {
+    "text": "The Paper Kites",
+    "tier": 0,
+    "alts": ""
+   },
+   {
+    "text": "Taylor Swift",
+    "tier": 0,
+    "alts": ""
+   },
+   {
+    "text": "Arnie Roth",
+    "tier": 0,
+    "alts": ""
+   },
+   {
+    "text": "Distant Worlds Philharmonic Orchestra",
+    "tier": 0,
+    "alts": "Distant Worlds"
+   },
+   {
+    "text": "Yoko Shimomura",
+    "tier": 0,
+    "alts": ""
+   },
+   {
+    "text": "Faye Webster",
+    "tier": 0,
+    "alts": ""
+   },
+   {
+    "text": "Clairo",
+    "tier": 0,
+    "alts": ""
+   },
+   {
+    "text": "Fleet Foxes",
+    "tier": 0,
+    "alts": ""
+   },
+   {
+    "text": "Chappell Roan",
+    "tier": 0,
+    "alts": ""
+   },
+   {
+    "text": "Katy Perry",
+    "tier": 0,
+    "alts": ""
+   },
+   {
+    "text": "Maroon 5",
+    "tier": 0,
+    "alts": "Maroon Five"
+   },
+   {
+    "text": "Britney Spears",
+    "tier": 0,
+    "alts": ""
+   },
+   {
+    "text": "Phoebe Bridgers",
+    "tier": 0,
+    "alts": ""
+   },
+   {
+    "text": "Lorde",
+    "tier": 0,
+    "alts": ""
+   },
+   {
+    "text": "TV Girl",
+    "tier": 0,
+    "alts": ""
+   },
+   {
+    "text": "The Lumineers",
+    "tier": 0,
+    "alts": ""
+   },
+   {
+    "text": "Anri",
+    "tier": 0,
+    "alts": ""
+   },
+   {
+    "text": "The Backseat Lovers",
+    "tier": 0,
+    "alts": ""
+   },
+   {
+    "text": "P!nk",
+    "tier": 0,
+    "alts": "Pink"
+   },
+   {
+    "text": "The Cast of High School Musical",
+    "tier": 0,
+    "alts": "High School Musical, High School Musical Cast, HSM"
+   },
+   {
+    "text": "Paramore",
+    "tier": 0,
+    "alts": ""
+   },
+   {
+    "text": "Lofi Lia",
+    "tier": 0,
+    "alts": ""
+   },
+   {
+    "text": "Will Wood",
+    "tier": 0,
+    "alts": ""
+   },
+   {
+    "text": "Daryl Hall & John Oates",
+    "tier": 0,
+    "alts": "Hall and Oates"
+   },
+   {
+    "text": "Rihanna",
+    "tier": 0,
+    "alts": ""
+   },
+   {
+    "text": "The Fray",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "Eagles",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "Masashi Hamauzu",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "Bon Iver",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "Loren Allred",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "Zac Efron",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "Vanessa Hudgens",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "Andrew Prahlow",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "Journey",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "Saint Motel",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "Noah Kahan",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "Fleetwood Mac",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "Michael Jackson",
+    "tier": 1,
+    "alts": "MJ"
+   },
+   {
+    "text": "C418",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "fun.",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "JAY-Z",
+    "tier": 1,
+    "alts": "JayZ"
+   },
+   {
+    "text": "Foster The People",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "Jack Johnson",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "AC Slater",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "Hozier",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "SEGA SOUND TEAM",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "Nom Tunes",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "Lady Gaga",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "Daft Punk",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "Lucas Grabeel",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "Malcolm Todd",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "Bee Gees",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "Ed Sheeran",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "Albert Hammond",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "The Smiths",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "AWOLNATION",
+    "tier": 1,
+    "alts": "Awol Nation"
+   },
+   {
+    "text": "Yasunori Mitsuda",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "bôa",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "ABBA",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "Troy",
+    "tier": 1,
+    "alts": "Troy Bolton"
+   },
+   {
+    "text": "The 1975",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "Steven Universe",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "The Cranberries",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "Beyoncé",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "Billie Eilish",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "Sharpay Evans",
+    "tier": 1,
+    "alts": "Sharpay"
+   },
+   {
+    "text": "Natasha Bedingfield",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "Jules Buckley",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "Ellie Goulding",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "Buck Owens",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "Frank Sinatra",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "Frank Ocean",
+    "tier": 1,
+    "alts": ""
+   },
+   {
+    "text": "Jason Mraz",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "David Bowie",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Glen Campbell",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Vince Guaraldi Trio",
+    "tier": 2,
+    "alts": "Vince Guaraldi"
+   },
+   {
+    "text": "Hippo Campus",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Yuno Miles",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Ivana June",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Outkast",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Madeleine Peyroux",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Billy Idol",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Edison Lighthouse",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "beabadoobee",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "The Moss",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Kesha",
+    "tier": 2,
+    "alts": "Ke$ha"
+   },
+   {
+    "text": "Disney",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Kelly Clarkson",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Tame Impala",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Jordana",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Tyler, The Creator",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Ashley Tisdale",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "girl in red",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Jaymay",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Vampire Weekend",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Royal Philharmonic Orchestra",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "The Psychedelic Furs",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Nicki Minaj",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Deftones",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "The Score",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Queen",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Justin Timberlake",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "The Proclaimers",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Of Monsters and Men",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "LMFAO",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "The Verve",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Sixpence None The Richer",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Patrick Watson",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "The Cinematic Orchestra",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Coldplay",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "The Cure",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Keane",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Carly Rae Jepsen",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Pinegrove",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Father John Misty",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Kim Petras",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Gezebelle Gaburgably",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Lana Del Rey",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Sara Bareilles",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Mac DeMarco",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Gwen Stefani",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Crowded House",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Snow Patrol",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "PUBLIC",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "GROUPLOVE",
+    "tier": 2,
+    "alts": "Group Love"
+   },
+   {
+    "text": "Tears For Fears",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Natalie Cole",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "The Ronettes",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "The Chainsmokers",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Justin Hurwitz",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Imagine Dragons",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Nelly Furtado",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Stromae",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Pomme",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Childish Gambino",
+    "tier": 3,
+    "alts": "Donald Glover"
+   },
+   {
+    "text": "Blue Swede",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Björn Skifs",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Wolf Alice",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "aivi & surasshu",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Arcane",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Train",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Pitbull",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Elvis Presley",
+    "tier": 3,
+    "alts": "Elvis"
+   },
+   {
+    "text": "Timbaland",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Bruno Mars",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Corbin Bleu",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Donny Hathaway",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Vengaboys",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Lena Raine",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Caamp",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Yosh",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Flarewave",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Nate Ruess",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Billy Joel",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Bing Crosby",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Burl Ives",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Conan Gray",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Fitz and The Tantrums",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Monique Coleman",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Wallows",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "The Daughters Of Eve",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Christopher Larkin",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Lucy Dacus",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Sam Gellaitry",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Chris Christodoulou",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "SEGA",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Zedd",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Dua Lipa",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Pharrell Williams",
+    "tier": 3,
+    "alts": "Pharrell"
+   },
+   {
+    "text": "Stan Getz",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Nile Rodgers",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Kanye West",
+    "tier": 3,
+    "alts": "Kanye, Ye"
+   },
+   {
+    "text": "Taio Cruz",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Mariah Carey",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Akon",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Adele",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "B.o.B",
+    "tier": 3,
+    "alts": "BoB"
+   },
+   {
+    "text": "Third Eye Blind",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "DaBaby",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "The Neighbourhood",
+    "tier": 3,
+    "alts": "The Neighborhood"
+   },
+   {
+    "text": "The Goo Goo Dolls",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Chris Lorenzo",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Frankie Valli",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Rebecca Sugar",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Fiona Apple",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Jalen Ngonda",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "sombr",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Bastille",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Flo Rida",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Christina Aguilera",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Lenny Kravitz",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "TOTO",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Cyndi Lauper",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "José Feliciano",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Beck",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "The Alan Parsons Project",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Naked Eyes",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "M.I.A.",
+    "tier": 3,
+    "alts": "MIA"
+   },
+   {
+    "text": "Angie McMahon",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Red Hot Chili Peppers",
+    "tier": 3,
+    "alts": "RHCP, Chili Peppers"
+   },
+   {
+    "text": "The Strokes",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Del Water Gap",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Current Joys",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Joy Again",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "The Crane Wives",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Ronin Piano",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Gabriella",
+    "tier": 3,
+    "alts": "Gabriella Montez"
+   },
+   {
+    "text": "Sean Kingston",
+    "tier": 4,
+    "alts": ""
+   },
+   {
+    "text": "Christina Perri",
+    "tier": 4,
+    "alts": ""
+   },
+   {
+    "text": "Lil Wayne",
+    "tier": 4,
+    "alts": ""
+   },
+   {
+    "text": "Avril Lavigne",
+    "tier": 4,
+    "alts": ""
+   },
+   {
+    "text": "USHER",
+    "tier": 4,
+    "alts": ""
+   },
+   {
+    "text": "Chet Baker",
+    "tier": 4,
+    "alts": ""
+   },
+   {
+    "text": "Panic! At The Disco",
+    "tier": 4,
+    "alts": "Panic at the Disco, PATD"
+   },
+   {
+    "text": "Wham!",
+    "tier": 4,
+    "alts": ""
+   },
+   {
+    "text": "Andy Williams",
+    "tier": 4,
+    "alts": ""
+   },
+   {
+    "text": "Bon Jovi",
+    "tier": 4,
+    "alts": ""
+   },
+   {
+    "text": "The La's",
+    "tier": 4,
+    "alts": ""
+   },
+   {
+    "text": "Pusha T",
+    "tier": 4,
+    "alts": ""
+   },
+   {
+    "text": "Carl Douglas",
+    "tier": 4,
+    "alts": ""
+   },
+   {
+    "text": "Jennifer Nettles",
+    "tier": 4,
+    "alts": ""
+   },
+   {
+    "text": "Phillip Phillips",
+    "tier": 4,
+    "alts": ""
+   },
+   {
+    "text": "Tropkillaz",
+    "tier": 4,
+    "alts": ""
+   },
+   {
+    "text": "The Beatles",
+    "tier": 4,
+    "alts": ""
+   },
+   {
+    "text": "Maxine Nightingale",
+    "tier": 4,
+    "alts": ""
+   },
+   {
+    "text": "Young the Giant",
+    "tier": 4,
+    "alts": ""
+   },
+   {
+    "text": "Carol Richards",
+    "tier": 4,
+    "alts": ""
+   },
+   {
+    "text": "Brendon Urie",
+    "tier": 4,
+    "alts": ""
+   },
+   {
+    "text": "Paul Williams",
+    "tier": 4,
+    "alts": ""
+   },
+   {
+    "text": "Perturbator",
+    "tier": 4,
+    "alts": ""
+   },
+   {
+    "text": "Wet Leg",
+    "tier": 4,
+    "alts": ""
+   }
+  ]
+ },
+ {
+  "text": "",
+  "answers": []
+ },
+ {
+  "text": "",
+  "answers": []
+ },
+ {
+  "text": "",
+  "answers": []
+ },
+ {
+  "text": "",
+  "answers": []
+ }
+]

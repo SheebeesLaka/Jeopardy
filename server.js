@@ -11,7 +11,7 @@ import { WebSocketServer } from 'ws';
 import QRCode from 'qrcode';
 import { apply, newState, restore, RuleError, HOST_ACTIONS, UNDOABLE } from './lib/game.js';
 import { boardView, hostView, playerView } from './lib/views.js';
-import { normalize, sampleContent } from './lib/content.js';
+import { mergeKrillion, normalize, sampleContent } from './lib/content.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const DATA = process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : path.join(ROOT, 'data');
@@ -23,6 +23,7 @@ fs.mkdirSync(MEDIA, { recursive: true });
 
 // ---------- saved data ----------
 const CONTENT_FILE = path.join(DATA, 'game.json');
+const KRILLION_FILE = path.join(DATA, 'krillion.json');
 const STATE_FILE = path.join(DATA, 'state.json');
 
 function writeJson(file, data) {
@@ -50,7 +51,9 @@ function readJson(file) {
 const savedContent = readJson(CONTENT_FILE);
 let content = savedContent ? normalize(savedContent) : sampleContent();
 let contentRev = Date.now(); // never repeats, so an editor left open across a restart cannot save old clues over new ones
-if (!savedContent) writeJson(CONTENT_FILE, content);
+content.krillion = mergeKrillion(readJson(KRILLION_FILE), savedContent?.krillion);
+const saveContent = ({ krillion, ...clues }) => writeJson(KRILLION_FILE, krillion) && writeJson(CONTENT_FILE, clues);
+if (!savedContent || savedContent.krillion) saveContent(content);
 
 const saved = readJson(STATE_FILE);
 let state = saved?.state ?? newState();
@@ -160,7 +163,7 @@ const server = http.createServer(async (req, res) => {
         const body = JSON.parse(await readBody(req, 2e6));
         if (body.rev !== contentRev) return json(res, 409, { error: 'The clues were changed in another window. Reload this page.' });
         const next = normalize(body.content);
-        if (!writeJson(CONTENT_FILE, next)) return json(res, 500, { error: 'Could not save to disk.' });
+        if (!saveContent(next)) return json(res, 500, { error: 'Could not save to disk.' });
         content = next; contentRev++;
         json(res, 200, { rev: contentRev });
         return broadcast();

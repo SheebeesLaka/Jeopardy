@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { apply, newState, restore, maxWager, penaltyLeft } from '../lib/game.js';
 import { boardView, hostView, playerView } from '../lib/views.js';
-import { sampleContent, normalize } from '../lib/content.js';
+import { mergeKrillion, sampleContent, normalize } from '../lib/content.js';
 
 const content = sampleContent();
 let seed = 1;
@@ -319,4 +319,13 @@ test('krillion: opens from the start menu, with a sample if nothing is written',
   s = run(run(krillion().s, 'nextRound', content), 'krNext', content);
   assert.match(boardView(s, content, 0).kr.text, /^\[Sample\]/, 'round 2 still leads here with nothing written');
   assert.throws(() => run(opened().s, 'krStart', krContent), /current clue/);
+});
+
+test('krillion: long lists are kept whole, and questions saved by an older version move over', () => {
+  const answers = Array.from({ length: 1500 }, (_, i) => ({ text: `Answer ${i}`, tier: i % 5 }));
+  const file = [{ text: 'Shipped', answers }];
+  const out = mergeKrillion(file, [{ text: 'Shipped', answers: [] }, {}, { text: 'Mine', answers: [{ text: 'a', tier: 1 }] }]);
+  assert.deepEqual(out.map((q) => q.text), ['Shipped', 'Mine', '', '', '']);
+  assert.equal(out[0].answers.length, 1500);
+  assert.equal(out[1].answers[0].tier, 1);
 });
