@@ -4,7 +4,7 @@ body.pre { cursor: auto; }
 #stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 0 0; color: #fff; background: #000; overflow: hidden; font-family: Anton, sans-serif; }
 #area { position: absolute; left: 0; top: 0; width: 1920px; height: 868px; }
 
-#grid { position: absolute; inset: 12px 12px 0; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: 172px repeat(5, 1fr); gap: 9px; }
+#grid { position: absolute; inset: 12px 12px 0; display: grid; grid-template-columns: repeat(var(--cats, 5), 1fr); grid-template-rows: 172px repeat(5, 1fr); gap: 9px; }
 .cat, .tile { background: var(--blue); display: grid; place-items: center; text-align: center; overflow: hidden; }
 .cat { margin-bottom: 11px; padding: 8px 14px; font-size: 48px; line-height: 1.12; text-transform: uppercase; text-shadow: 4px 4px 0 #000; }
 .cat.logo { color: var(--gold); }

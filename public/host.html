@@ -27,7 +27,7 @@ h2 { font-size: 16px; margin-bottom: 10px; }
 .yes { background: #0f7a35; } .yes:hover:not(:disabled) { background: #149444; }
 .no { background: #a81919; } .no:hover:not(:disabled) { background: #c82525; }
 .answering { background: #fff; color: #000; border-radius: 8px; padding: 10px 14px; font-size: 21px; font-weight: 700; display: flex; justify-content: space-between; gap: 10px; }
-#grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+#grid { display: grid; grid-template-columns: repeat(var(--cats, 5), minmax(0, 1fr)); gap: 4px; }
 #grid div { font-size: 12px; font-weight: 700; text-align: center; padding: 4px 2px; overflow-wrap: anywhere; display: grid; place-items: center; }
 #grid button { background: var(--blue); color: var(--gold); font: 20px Anton, sans-serif; padding: 10px 2px; border-color: #000; }
 #grid button:disabled { opacity: .3; }
@@ -209,6 +209,7 @@ function renderGrid() {
   for (let i = 0; i < 5; i++) for (let c = 0; c < view.categories.length; c++) kids.push(el('button', {
     disabled: view.phase !== 'board' || !view.grid[c][i], 'aria-label': `${view.categories[c]} for ${money(view.values[i])}`, onclick: () => act('select', { cat: c, row: i }),
   }, view.grid[c][i] ? `$${view.values[i]}` : '\u00a0'));
+  $('#grid').style.setProperty('--cats', view.categories.length);
   $('#grid').replaceChildren(...kids);
 }
 

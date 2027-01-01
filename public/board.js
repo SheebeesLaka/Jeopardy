@@ -77,6 +77,7 @@ function renderGrid(ev, prev) {
   if (key !== gridKey || ev?.type === 'round') {
     gridKey = key;
     timers.forEach(clearTimeout); timers = [];
+    box.style.setProperty('--cats', view.categories.length);
     box.replaceChildren(...view.categories.map(() => el('div', { class: 'cat' }, el('span'))));
     for (let i = 0; i < 5; i++) for (let c = 0; c < view.categories.length; c++) box.append(el('div', { class: 'tile' }, el('span')));
     if (ev?.type === 'round' && !calm) { // values pop on in random order
