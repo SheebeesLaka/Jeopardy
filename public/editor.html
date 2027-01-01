@@ -108,7 +108,7 @@ function count() {
   const todo = content.rounds.map((r) => r.categories.flatMap((c) => c.clues).filter(isTodo).length);
   $('#count').textContent = todo[0] + todo[1] ? `${todo[0] + todo[1]} of 50 clues still to write (${todo[0]} in Jeopardy, ${todo[1]} in Double)` : 'All 50 clues are written';
   const kr = content.krillion.filter((q) => !krTodo(q)).length;
-  $('#count').textContent += `. Krillion: ${kr} of 5 questions ready`;
+  $('#count').textContent += `. Krillion: ${kr} of ${content.krillion.length} questions ready`;
   if (round === 2) return;
   const n = content.rounds[round].categories.flatMap((c) => c.clues).filter((q) => q.dd).length, usual = round + 1;
   $('#dds').textContent = n ? `${n} chosen in this round${n === usual ? '.' : ` (standard is ${usual}).`}` : `None chosen in this round, so ${usual} will be placed at random.`;

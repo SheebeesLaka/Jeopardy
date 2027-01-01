@@ -325,7 +325,9 @@ test('krillion: long lists are kept whole, and questions saved by an older versi
   const answers = Array.from({ length: 1500 }, (_, i) => ({ text: `Answer ${i}`, tier: i % 5 }));
   const file = [{ text: 'Shipped', answers }];
   const out = mergeKrillion(file, [{ text: 'Shipped', answers: [] }, {}, { text: 'Mine', answers: [{ text: 'a', tier: 1 }] }]);
-  assert.deepEqual(out.map((q) => q.text), ['Shipped', 'Mine', '', '', '']);
+  assert.deepEqual(out.map((q) => q.text), ['Shipped', 'Mine', '']);
+  const full = ['a', 'b', 'c'].map((text) => ({ text, answers: [] }));
+  assert.deepEqual(mergeKrillion([...full, {}, {}], [{ text: 'd' }]).map((q) => q.text), ['a', 'b', 'c', 'd'], 'empty extras go, written ones stay');
   assert.equal(out[0].answers.length, 1500);
   assert.equal(out[1].answers[0].tier, 1);
 });
