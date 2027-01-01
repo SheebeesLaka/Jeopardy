@@ -1420,8 +1420,229 @@
   ]
  },
  {
-  "text": "",
-  "answers": []
+  "text": "Name a video game Evan played this year",
+  "answers": [
+   {
+    "text": "The Witcher 3: Wild Hunt",
+    "tier": 0,
+    "alts": "The Witcher, Witcher 3"
+   },
+   {
+    "text": "Counter-Strike 2",
+    "tier": 0,
+    "alts": "Counter Strike, CS2, CSGO, CS"
+   },
+   {
+    "text": "Final Fantasy XIV Online",
+    "tier": 0,
+    "alts": "Final Fantasy XIV, Final Fantasy 14, FF14, FFXIV"
+   },
+   {
+    "text": "Slay the Spire",
+    "tier": 0,
+    "alts": ""
+   },
+   {
+    "text": "Balatro",
+    "tier": 0,
+    "alts": ""
+   },
+   {
+    "text": "The Binding of Isaac: Rebirth",
+    "tier": 0,
+    "alts": "The Binding of Isaac, Isaac"
+   },
+   {
+    "text": "Cookie Clicker",
+    "tier": 0,
+    "alts": ""
+   },
+   {
+    "text": "Tomb Raider",
+    "tier": 0,
+    "alts": "Tomb Raider 2013"
+   },
+   {
+    "text": "Final Fantasy VII Remake Intergrade",
+    "tier": 1,
+    "alts": "Final Fantasy VII Remake, Final Fantasy 7 Remake, Final Fantasy VII, Final Fantasy 7, FF7, FFVII, FF7 Remake"
+   },
+   {
+    "text": "Kingdom Hearts III + Re Mind",
+    "tier": 1,
+    "alts": "Kingdom Hearts III, Kingdom Hearts 3, KH3"
+   },
+   {
+    "text": "Final Fantasy XVI",
+    "tier": 1,
+    "alts": "Final Fantasy 16, FF16, FFXVI"
+   },
+   {
+    "text": "DOOM: The Dark Ages",
+    "tier": 1,
+    "alts": "Dark Ages"
+   },
+   {
+    "text": "DOOM + DOOM II",
+    "tier": 1,
+    "alts": "Doom, Doom 1, Doom 2, Doom II"
+   },
+   {
+    "text": "HITMAN World of Assassination",
+    "tier": 1,
+    "alts": "Hitman, Hitman 3"
+   },
+   {
+    "text": "NieR:Automata",
+    "tier": 1,
+    "alts": "Nier"
+   },
+   {
+    "text": "STAR WARS Jedi: Survivor",
+    "tier": 1,
+    "alts": "Jedi Survivor, Star Wars"
+   },
+   {
+    "text": "Metal Gear Rising: Revengeance",
+    "tier": 1,
+    "alts": "Metal Gear Rising, Metal Gear, MGR"
+   },
+   {
+    "text": "Final Fantasy X/X-2 HD Remaster",
+    "tier": 1,
+    "alts": "Final Fantasy X, Final Fantasy 10, FF10, FFX, Final Fantasy X-2, Final Fantasy 10-2"
+   },
+   {
+    "text": "Risk of Rain 2",
+    "tier": 1,
+    "alts": "Risk of Rain, ROR2"
+   },
+   {
+    "text": "Plants vs. Zombies Garden Warfare",
+    "tier": 1,
+    "alts": "Plants vs Zombies, PVZ, Garden Warfare, PVZ Garden Warfare, Plants vs Zombies Garden Warfare 2, Garden Warfare 2"
+   },
+   {
+    "text": "Dying Light 2: Reloaded Edition",
+    "tier": 2,
+    "alts": "Dying Light 2, Dying Light"
+   },
+   {
+    "text": "Shadow of the Tomb Raider",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Rise of the Tomb Raider",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Ori and the Will of the Wisps",
+    "tier": 2,
+    "alts": "Ori, Will of the Wisps"
+   },
+   {
+    "text": "Inscryption",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Crisis Core: Final Fantasy VII Reunion",
+    "tier": 2,
+    "alts": "Crisis Core, Crisis Core Final Fantasy VII, Crisis Core Final Fantasy 7"
+   },
+   {
+    "text": "Kingdom Hearts HD 1.5+2.5 ReMIX",
+    "tier": 2,
+    "alts": "Kingdom Hearts, Kingdom Hearts 1, Kingdom Hearts 2, Kingdom Hearts II, KH1, KH2, Kingdom Hearts 1.5, Kingdom Hearts 2.5"
+   },
+   {
+    "text": "Oxygen Not Included",
+    "tier": 2,
+    "alts": "ONI"
+   },
+   {
+    "text": "Deadlock",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Final Fantasy Tactics: The Ivalice Chronicles",
+    "tier": 2,
+    "alts": "Final Fantasy Tactics, FF Tactics, FFT"
+   },
+   {
+    "text": "Papa's Pizzeria Deluxe",
+    "tier": 2,
+    "alts": "Papa's Pizzeria"
+   },
+   {
+    "text": "Sifu",
+    "tier": 2,
+    "alts": ""
+   },
+   {
+    "text": "Yakuza 6: The Song of Life",
+    "tier": 3,
+    "alts": "Yakuza 6, Yakuza"
+   },
+   {
+    "text": "Final Fantasy V",
+    "tier": 3,
+    "alts": "Final Fantasy 5, FF5, FFV"
+   },
+   {
+    "text": "Final Fantasy IV",
+    "tier": 3,
+    "alts": "Final Fantasy 4, FF4, FFIV"
+   },
+   {
+    "text": "Final Fantasy III",
+    "tier": 3,
+    "alts": "Final Fantasy 3, FF3, FFIII"
+   },
+   {
+    "text": "GRIS",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Spiritfarer: Farewell Edition",
+    "tier": 3,
+    "alts": "Spiritfarer"
+   },
+   {
+    "text": "Dying Light: The Beast",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "CARRION",
+    "tier": 3,
+    "alts": ""
+   },
+   {
+    "text": "Chants of Sennaar",
+    "tier": 4,
+    "alts": ""
+   },
+   {
+    "text": "Quaver",
+    "tier": 4,
+    "alts": ""
+   },
+   {
+    "text": "Kingdom Hearts HD 2.8 Final Chapter Prologue",
+    "tier": 4,
+    "alts": "Kingdom Hearts 2.8, KH 2.8, Dream Drop Distance, Kingdom Hearts Dream Drop Distance"
+   },
+   {
+    "text": "Final Fantasy VII Ever Crisis",
+    "tier": 4,
+    "alts": "Ever Crisis, Final Fantasy 7 Ever Crisis, FF7 Ever Crisis"
+   }
+  ]
  },
  {
   "text": "",
