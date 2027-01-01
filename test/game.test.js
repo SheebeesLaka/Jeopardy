@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { apply, newState, restore, maxWager, penaltyLeft } from '../lib/game.js';
 import { boardView, hostView, playerView } from '../lib/views.js';
-import { sampleContent, normalize } from '../lib/content.js';
+import { mergeKrillion, sampleContent, normalize } from '../lib/content.js';
 
 const content = sampleContent();
 let seed = 1;
@@ -191,7 +191,7 @@ test('full game: both rounds finish, last place starts round 2', () => {
   for (let i = 0; i < 6; i++) g.do('revealCategory');
   playRound();
   g.do('nextRound');
-  assert.equal(g.s.phase, 'final');
+  assert.equal(g.s.phase, 'krIntro', 'the Krillion follows round 2');
 });
 
 test('blank tiles cannot be picked', () => {
@@ -232,10 +232,12 @@ function krillion() {
 }
 const asking = () => krillion().do('krStart').do('krNext').do('krOpen');
 
-test('krillion: needs questions after round 2, and blank ones are skipped', () => {
+test('krillion: follows round 2, blank questions are skipped, and the host can skip it all', () => {
   const g = krillion();
-  assert.throws(() => apply(g.s, { type: 'krStart' }, { now: 0, rng, content }), /no questions/);
-  g.do('krStart').do('krNext').do('krNext');
+  const skipped = apply(g.s, { type: 'krSkip' }, { now: 0, rng, content });
+  assert.equal(skipped.phase, 'final');
+  assert.equal(apply(skipped, { type: 'krStart' }, { now: 0, rng, content }).phase, 'krIntro', 'a skip can be taken back');
+  g.do('nextRound').do('krNext').do('krNext');
   assert.equal(boardView(g.s, krContent, 0).kr.text, 'Second question');
   assert.equal(g.do('krNext').s.phase, 'final');
 });
@@ -314,6 +316,18 @@ test('krillion: opens from the start menu, with a sample if nothing is written',
   assert.equal(restore(s, lobby, 0, 0).phase, 'lobby');
   s = run(run(lobby, 'krStart', krContent), 'krNext', krContent);
   assert.match(boardView(s, krContent, 0).kr.text, /Evan has lived/);
-  assert.throws(() => run({ ...game().s, phase: 'board' }, 'krStart', content), /no questions/);
+  s = run(run(krillion().s, 'nextRound', content), 'krNext', content);
+  assert.match(boardView(s, content, 0).kr.text, /^\[Sample\]/, 'round 2 still leads here with nothing written');
   assert.throws(() => run(opened().s, 'krStart', krContent), /current clue/);
+});
+
+test('krillion: long lists are kept whole, and questions saved by an older version move over', () => {
+  const answers = Array.from({ length: 1500 }, (_, i) => ({ text: `Answer ${i}`, tier: i % 5 }));
+  const file = [{ text: 'Shipped', answers }];
+  const out = mergeKrillion(file, [{ text: 'Shipped', answers: [] }, {}, { text: 'Mine', answers: [{ text: 'a', tier: 1 }] }]);
+  assert.deepEqual(out.map((q) => q.text), ['Shipped', 'Mine', '']);
+  const full = ['a', 'b', 'c'].map((text) => ({ text, answers: [] }));
+  assert.deepEqual(mergeKrillion([...full, {}, {}], [{ text: 'd' }]).map((q) => q.text), ['a', 'b', 'c', 'd'], 'empty extras go, written ones stay');
+  assert.equal(out[0].answers.length, 1500);
+  assert.equal(out[1].answers[0].tier, 1);
 });

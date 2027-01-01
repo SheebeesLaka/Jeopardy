@@ -67,7 +67,8 @@ function render(ev, prev) {
 function renderStandings() {
   const rows = [...view.teams].sort((a, b) => b.score - a.score);
   $('#standings').replaceChildren(el('h1', {}, view.phase === 'final' ? 'Final scores' : `End of round ${view.round + 1}`),
-    ...rows.map((t) => el('div', {}, el('span', {}, t.name), el('span', {}, money(t.score)))));
+    ...rows.map((t) => el('div', {}, el('span', {}, t.name), el('span', {}, money(t.score)))),
+    ...(view.phase === 'roundEnd' && view.round === 1 ? [el('h2', {}, 'Next: The Evan Krillion')] : []));
 }
 
 function renderGrid(ev, prev) {

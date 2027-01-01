@@ -32,11 +32,14 @@ textarea { width: 100%; resize: vertical; min-height: 84px; }
 .file { position: relative; overflow: hidden; background: #2a2f52; border: 1px solid #454c7c; border-radius: 6px; padding: 6px 10px; }
 .file:focus-within { outline: 3px solid var(--gold); }
 .file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-#kr { padding: 16px; display: grid; gap: 16px; max-width: 1100px; }
+#kr { padding: 16px; display: grid; gap: 16px; max-width: 1600px; }
 #kr .card header { cursor: default; } #kr .card header:hover { background: #22274a; }
 #kr textarea { min-height: 60px; }
-.ans { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) 230px auto; gap: 8px; }
-.ans.head { font-size: 13px; }
+#kr summary { cursor: pointer; font-weight: 600; }
+.finder { display: grid; gap: 8px; margin: 10px 0; } .finder input { max-width: 340px; }
+.found { display: grid; gap: 6px; } .found div { display: flex; gap: 10px; align-items: center; } .found b { min-width: 220px; }
+.lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-top: 8px; }
+#kr .lists textarea { height: 420px; white-space: pre; overflow: auto; line-height: 1.5; }
 </style>
 </head>
 <body>
@@ -105,7 +108,7 @@ function count() {
   const todo = content.rounds.map((r) => r.categories.flatMap((c) => c.clues).filter(isTodo).length);
   $('#count').textContent = todo[0] + todo[1] ? `${todo[0] + todo[1]} of 50 clues still to write (${todo[0]} in Jeopardy, ${todo[1]} in Double)` : 'All 50 clues are written';
   const kr = content.krillion.filter((q) => !krTodo(q)).length;
-  $('#count').textContent += `. Krillion: ${kr} of 5 questions ready`;
+  $('#count').textContent += `. Krillion: ${kr} of ${content.krillion.length} questions ready`;
   if (round === 2) return;
   const n = content.rounds[round].categories.flatMap((c) => c.clues).filter((q) => q.dd).length, usual = round + 1;
   $('#dds').textContent = n ? `${n} chosen in this round${n === usual ? '.' : ` (standard is ${usual}).`}` : `None chosen in this round, so ${usual} will be placed at random.`;
@@ -116,34 +119,53 @@ function render() {
   count();
   $('#cols').hidden = $('#hint').hidden = round === 2;
   $('#kr').hidden = round !== 2;
-  if (round === 2) return $('#kr').replaceChildren(el('div', {}, 'List the answers you expect and how rare each one is. You can still accept an unlisted answer during the game. Questions left blank are skipped. Press Enter in an answer to add the next one.'), ...content.krillion.map(krCard));
+  if (round === 2) return $('#kr').replaceChildren(el('div', {}, 'List the answers you expect and how rare each one is. Put one answer per line in the list for its tier. You can paste a whole list at once. For other accepted spellings, add them after a bar, like: P!nk | Pink. You can still accept an unlisted answer during the game. Questions left blank are skipped.'), ...content.krillion.map(krCard));
   $('#cols').replaceChildren(...content.rounds[round].categories.map((cat, c) => el('div', { class: 'col' },
     el('input', { class: 'cat', value: cat.name, maxLength: 80, placeholder: 'Category', 'aria-label': `Category ${c + 1}`, oninput: (e) => { cat.name = e.target.value; changed(); } }),
     ...cat.clues.map((q, i) => card(q, i)))));
 }
 
 const krTodo = (q) => !q.text.trim() || !q.answers.some((a) => a.text.trim());
+// One list per tier, one answer per line, so hundreds of answers can be pasted, read and moved at once.
+const toLine = (a) => (a.alts.trim() ? `${a.text} | ${a.alts}` : a.text);
+const fromLine = (line, tier) => {
+  const [text, ...alts] = line.split('|');
+  return { text: text.trim().slice(0, 80), tier, alts: alts.join(',').trim().slice(0, 300) };
+};
+const plain = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 function krCard(q, i) {
-  const box = el('div', { class: 'card' }), rows = el('div', { style: 'display:grid;gap:8px' });
-  const mark = () => { box.classList.toggle('todo', krTodo(q)); $('.state', box).textContent = !q.text.trim() ? 'To write' : krTodo(q) ? 'No answers listed' : `${q.answers.filter((a) => a.text.trim()).length} answers`; };
-  const edit = (fn) => (e) => { fn(e.target.value); changed(); mark(); };
-  const add = () => {
-    if (q.answers.length >= 200) return;
-    q.answers.push({ text: '', tier: q.answers.at(-1)?.tier ?? 0, alts: '' }); changed(); draw(); rows.lastElementChild.firstElementChild.focus();
+  const box = el('div', { class: 'card' }), found = el('div', { class: 'found' }), dupes = el('div', { class: 'bad', role: 'status' });
+  const find = el('input', { type: 'search', placeholder: 'Find an answer', 'aria-label': `Find an answer in question ${i + 1}`, oninput: () => search() });
+  const counts = TIERS.map(() => el('span'));
+  const lists = TIERS.map((t, k) => el('textarea', { spellcheck: false, 'aria-label': `${t} answers`, oninput: () => {
+    q.answers = lists.flatMap((l, tier) => l.value.split('\n').map((line) => fromLine(line, tier)).filter((a) => a.text));
+    changed(); mark(); search();
+  } }));
+  const fill = () => lists.forEach((l, k) => { l.value = q.answers.filter((a) => a.tier === k).map(toLine).join('\n'); });
+  const mark = () => {
+    box.classList.toggle('todo', krTodo(q));
+    $('.state', box).textContent = !q.text.trim() ? 'To write' : krTodo(q) ? 'No answers listed' : `${q.answers.length} answer${q.answers.length === 1 ? '' : 's'}`;
+    counts.forEach((c, k) => { c.textContent = q.answers.filter((a) => a.tier === k).length; });
+    const seen = new Set(), twice = new Set();
+    for (const a of q.answers) { const n = plain(a.text); if (seen.has(n)) twice.add(a.text); seen.add(n); }
+    dupes.textContent = twice.size ? `Listed more than once: ${[...twice].slice(0, 8).join(', ')}${twice.size > 8 ? ` and ${twice.size - 8} more` : ''}` : '';
   };
-  const draw = () => {
-    rows.replaceChildren(...(q.answers.length ? [el('div', { class: 'ans head' }, el('span', {}, 'Answer'), el('span', {}, 'Other spellings, separated by commas (optional)'), el('span', {}, 'Tier'))] : []),
-      ...q.answers.map((a, n) => el('div', { class: 'ans' },
-        el('input', { value: a.text, maxLength: 80, 'aria-label': `Answer ${n + 1}`, oninput: edit((v) => { a.text = v; }), onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } } }),
-        el('input', { value: a.alts, maxLength: 300, 'aria-label': `Other spellings of answer ${n + 1}`, oninput: edit((v) => { a.alts = v; }) }),
-        el('select', { 'aria-label': `Tier of answer ${n + 1}`, onchange: edit((v) => { a.tier = Number(v); }) }, TIERS.map((t, k) => el('option', { value: k, selected: k === a.tier }, t))),
-        el('button', { type: 'button', 'aria-label': `Remove answer ${n + 1}`, onclick: () => { q.answers.splice(n, 1); changed(); draw(); } }, 'Remove'))));
-    mark();
+  // Shows which tier an answer is in, and moves or removes it without hunting through the lists.
+  const search = () => {
+    const want = plain(find.value);
+    const hits = want ? q.answers.filter((a) => plain(toLine(a)).includes(want)) : [];
+    const redo = () => { changed(); fill(); mark(); search(); };
+    found.replaceChildren(...(want && !hits.length ? ['Not listed'] : []), ...hits.slice(0, 8).map((a) => el('div', {}, el('b', {}, a.text),
+      el('select', { 'aria-label': `Tier of ${a.text}`, onchange: (e) => { a.tier = Number(e.target.value); redo(); } }, TIERS.map((t, k) => el('option', { value: k, selected: k === a.tier }, t))),
+      el('button', { type: 'button', 'aria-label': `Remove ${a.text}`, onclick: () => { q.answers.splice(q.answers.indexOf(a), 1); redo(); } }, 'Remove'))),
+    ...(hits.length > 8 ? [`and ${hits.length - 8} more`] : []));
   };
   box.append(el('header', {}, el('b', {}, `Question ${i + 1}`), el('span', { class: 'state' })),
-    el('label', {}, 'Question', el('textarea', { value: q.text, maxLength: 300, oninput: edit((v) => { q.text = v; }) })),
-    rows, el('div', {}, el('button', { type: 'button', onclick: add }, 'Add answer')));
-  draw();
+    el('label', {}, 'Question', el('textarea', { value: q.text, maxLength: 300, oninput: (e) => { q.text = e.target.value; changed(); mark(); } })),
+    el('details', { open: !!q.text.trim() }, el('summary', {}, 'Answers'),
+      el('div', { class: 'finder' }, find, found), dupes,
+      el('div', { class: 'lists' }, TIERS.map((t, k) => el('label', {}, el('span', {}, t, ' (', counts[k], ')'), lists[k])))));
+  fill(); mark();
   return box;
 }
 
